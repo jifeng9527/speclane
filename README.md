@@ -1,0 +1,42 @@
+# SpecLane — Hardware Engineering Calculators
+
+Static Next.js 15 client-side calculators built for two specific hardware sizing problems:
+
+1. **Thunderbolt 4/5 & USB4 Multi-Monitor Bandwidth Calculator** (`/thunderbolt-bandwidth`)
+   - VESA CVT-RB v2 pixel clock (fixed 8-line `V_SYNC_RND`, `460 µs` min VBI, 1 kHz step)
+   - DisplayPort link payloads: HBR2 (`17.28 Gbps`), HBR3 (`25.92 Gbps` raw / `25.30 Gbps` after ~2.4% FEC with DSC), UHBR20 (`77.37 Gbps`)
+   - On-demand DSC negotiation (`auto` / `force` / `off` — does not artificially compress streams that already fit)
+   - macOS single-cable tunnel cap (2 external displays max without MST, including on TB5 docks) and Apple Silicon clamshell limits
+   - Thunderbolt 5 asymmetric Bandwidth Boost (`120 Gbps tx / 40 Gbps rx` when effective video exceeds `40 Gbps`)
+
+2. **Homelab & NAS Power, 12V Spin-Up & 3-Year TCO Calculator** (`/homelab-power-tco`)
+   - Continuous piecewise-linear 80 PLUS PSU efficiency curves (Bronze through Titanium + external brick/PicoPSU)
+   - Separate power-brick modeling for Mini-PC + external DAS vs unified ATX/server PSUs
+   - `+12V` mechanical HDD cold spin-up surge (`~20W` on `+12V` + `~4W` on `+5V` per concurrently spinning drive), optional staggered spin-up, HDD spindown hours/day, and PCIe/HBA C-state block penalty (`+12W`)
+   - OpenZFS `spa_slop_shift=5` reserve (`3.125%` clamped between `128 MiB` and `128 GiB`) and decimal TB → binary TiB conversion; non-ZFS RAID modes omit ZFS slop
+   - Peukert-adjusted VRLA UPS runtime estimate (`n = 1.15` + inverter tare loss) and AC-side spin-up overload detection
+   - 36-month Config A vs Config B cumulative TCO crossover chart with automatic regional FX scaling
+
+## Development & Verification
+
+```bash
+pnpm install
+pnpm test        # Vitest physics & preset consistency suite
+pnpm typecheck   # Strict TypeScript check
+pnpm build       # Static export to ./out/
+```
+
+## Deployment
+
+Static output is written to `./out/` (`output: 'export'`). Works with Cloudflare Pages (`pnpm build` → `out`), Vercel, or GitHub Pages.
+
+```bash
+NEXT_PUBLIC_SITE_URL=https://yourdomain.example
+```
+
+## Known Modeling Limitations
+
+- **Display timings**: Uses VESA CVT-RB v2. Real monitors may use custom EDID blanking intervals (CVT-RB v1, CTA-861, or custom timings) that vary by 1–4%.
+- **DSC compression**: Real VESA DSC 1.2a negotiates in 1/16 bpp steps (commonly 8–12 bpp depending on GPU driver and panel). This tool uses conservative 8 bpp (8-bit) / 10 bpp (10-bit) targets.
+- **Homelab power**: Wall idle varies heavily by motherboard BIOS, ASPM support, fan curves, and ambient temperature. Measure with a smart plug (Kill A Watt / Shelly / Tapo) and override base idle watts for exact personal numbers.
+- **PSU & UPS curves**: Efficiency curves reflect representative 230V/115V switching supply envelopes; specific models may vary by 1–3 percentage points. UPS runtime is a Peukert approximation for healthy VRLA batteries.
