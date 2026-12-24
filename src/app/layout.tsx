@@ -16,6 +16,9 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_CONFIG.name}`,
   },
   description: SITE_CONFIG.tagline,
+  verification: {
+    google: '3j1sRdfnFKtWdF3rqV9mfnh_c1UI040nfuDEY3cRzz0',
+  },
   openGraph: {
     type: 'website',
     siteName: SITE_CONFIG.name,
