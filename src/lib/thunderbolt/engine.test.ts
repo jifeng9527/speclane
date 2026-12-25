@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calculateCvtRbV2, evaluateThunderboltSetup } from './engine';
-import { THUNDERBOLT_PRESETS } from './presets';
+import { THUNDERBOLT_PRESET_MAP, THUNDERBOLT_PRESETS } from './presets';
 
 describe('Thunderbolt CVT-RB v2 & Topology Engine', () => {
   it('computes exact CVT-RB v2 rate for 4K@60 8-bit 4:4:4 (~12.54 Gbps) with fixed 8-line V_SYNC', () => {
@@ -172,8 +172,8 @@ describe('Thunderbolt CVT-RB v2 & Topology Engine', () => {
     expect(res.hTotal).toBe(15360 + 80);
   });
 
-  it('evaluates all 12 curated presets cleanly and keeps remaining data consistent with usable video ceiling', () => {
-    expect(THUNDERBOLT_PRESETS.length).toBe(12);
+  it('evaluates all 15 curated presets cleanly and verifies new M5 and USB-C dual 1440p@144Hz presets', () => {
+    expect(THUNDERBOLT_PRESETS.length).toBe(15);
     for (const p of THUNDERBOLT_PRESETS) {
       const r = evaluateThunderboltSetup(p.input);
       expect(Number.isFinite(r.totalEffectiveVideoGbps)).toBe(true);
@@ -185,5 +185,45 @@ describe('Thunderbolt CVT-RB v2 & Topology Engine', () => {
         );
       }
     }
+
+    // M5 Pro triple 4K@144Hz over 1 TB5 dock cable (auto DSC across 3 tunnels)
+    const m5Pro = evaluateThunderboltSetup(
+      THUNDERBOLT_PRESET_MAP['macbook-pro-m5-pro-triple-4k-144hz-tb5'].input
+    );
+    expect(m5Pro.status).not.toBe('fail');
+    expect(m5Pro.maxDockTunnels).toBe(3);
+    expect(m5Pro.totalRawGbps).toBeCloseTo(117.56, 1);
+    expect(m5Pro.totalEffectiveVideoGbps).toBeCloseTo(39.19, 1);
+    expect(m5Pro.displays.every((d) => d.dscActive)).toBe(true);
+
+    // M5 Max quad 4K@60Hz 10-bit uncompressed on 4-tunnel hub vs failing on 3-tunnel dock
+    const m5MaxPreset = THUNDERBOLT_PRESET_MAP['macbook-pro-m5-max-quad-display-tb5'];
+    const m5MaxHub = evaluateThunderboltSetup(m5MaxPreset.input);
+    expect(m5MaxHub.status).not.toBe('fail');
+    expect(m5MaxHub.maxDockTunnels).toBe(4);
+    expect(m5MaxHub.totalRawGbps).toBeCloseTo(62.71, 1);
+    expect(m5MaxHub.displays.every((d) => !d.dscActive)).toBe(true);
+
+    const m5MaxDock3 = evaluateThunderboltSetup({
+      ...m5MaxPreset.input,
+      dockId: 'tb5-dock',
+    });
+    expect(m5MaxDock3.status).toBe('fail');
+    expect(m5MaxDock3.diagnostics.some((d) => d.code === 'DOCK_TUNNEL_LIMIT')).toBe(true);
+
+    // Dual 1440p@144Hz 8-bit on 2-lane USB-C 10G dock: fails without DSC, passes with DSC
+    const dual1440Preset = THUNDERBOLT_PRESET_MAP['usbc-dock-dual-1440p-144hz-2lane-dsc'];
+    const dualNoDsc = evaluateThunderboltSetup(dual1440Preset.input);
+    expect(dualNoDsc.status).toBe('fail');
+    expect(dualNoDsc.totalRawGbps).toBeCloseTo(28.16, 1);
+    expect(dualNoDsc.displays[0].timing.rawGbps).toBeCloseTo(14.08, 1);
+
+    const dualWithDsc = evaluateThunderboltSetup({
+      ...dual1440Preset.input,
+      displays: dual1440Preset.input.displays.map((d) => ({ ...d, supportsDSC: true })),
+    });
+    expect(dualWithDsc.status).not.toBe('fail');
+    expect(dualWithDsc.displays.every((d) => d.dscActive)).toBe(true);
+    expect(dualWithDsc.totalEffectiveVideoGbps).toBeCloseTo(9.39, 1);
   });
 });

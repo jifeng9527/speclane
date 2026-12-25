@@ -94,7 +94,7 @@ export const TB_HOST_NOTES_ZH: Record<string, string> = {
   'win-tb4-usb4':
     '同时支持雷电隧道与 DisplayPort MST 菊花链（实际最大外接屏数取决于核显/独显管线，通常为 3–4 台）。',
   'win-tb5':
-    '支持 TB5 80/120 Gbps 非对称带宽增强、DP 2.1 UHBR20，Windows 下单根 TB5 线可带动最多 3 台外接屏。',
+    '支持 TB5 80/120 Gbps 非对称带宽增强、DP 2.1 UHBR20，Windows 下单根 TB5 线可带动最多 3–4 台外接屏。',
   'win-dp14-alt':
     '非雷电 USB-C 口，走 DP 1.4 Alt Mode + MST。若扩展坞带 USB 3.0，会占用 4 条高速通道中的 2 条，视频带宽直接减半到 12.96 Gbps。',
 };

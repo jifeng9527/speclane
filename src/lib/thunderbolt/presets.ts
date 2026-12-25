@@ -34,6 +34,61 @@ function mon(
 
 export const THUNDERBOLT_PRESETS: ThunderboltPreset[] = [
   {
+    slug: 'macbook-pro-m5-pro-triple-4k-144hz-tb5',
+    title: 'MacBook Pro M5 Pro · Triple 4K 144Hz on One Thunderbolt 5 Cable',
+    shortTitle: 'M5 Pro · Triple 4K 144Hz (TB5)',
+    description:
+      'Verify triple 4K@144Hz 10-bit displays over a single Thunderbolt 5 dock cable on Apple M5 Pro (3 displays per TB5 port per Apple Support 149461) with auto DSC and TB5 Bandwidth Boost.',
+    tag: 'M5 Pro TB5',
+    input: {
+      hostId: 'mbp-m5-pro',
+      dockId: 'tb5-dock',
+      clamshellMode: false,
+      displays: [
+        mon('d1', '4k-144-10', 'Left 4K 144Hz'),
+        mon('d2', '4k-144-10', 'Center 4K 144Hz'),
+        mon('d3', '4k-144-10', 'Right 4K 144Hz'),
+      ],
+    },
+    engineeringNotes: [
+      'Apple M5 Pro lifts the M1–M4 two-display-per-port limit and supports up to 3 external displays over a single Thunderbolt 5 port via a compatible TB5 dock/hub or daisy chain (Apple Support 149461).',
+      'Three uncompressed 4K@144Hz 10-bit 4:4:4 streams need ~117.56 Gbps raw, exceeding the 108 Gbps usable TB5 Bandwidth Boost ceiling. Auto DSC (~3:1) drops the total to ~39.19 Gbps across 3 independent DP tunnels.',
+      'macOS still does not support DisplayPort MST extended desktops — all three screens must use native Thunderbolt display tunnels rather than an MST hub.',
+    ],
+    references: [
+      'Apple Support 149461 (MacBook Pro M5 Pro / M5 Max display support)',
+      'Intel Thunderbolt 5 Specification (80/120 Gbps)',
+    ],
+  },
+  {
+    slug: 'macbook-pro-m5-max-quad-display-tb5',
+    title: 'MacBook Pro M5 Max · Quad 4K on One TB5 Port (3-Tunnel vs 4-Tunnel)',
+    shortTitle: 'M5 Max · Quad 4K (1 TB5 Port)',
+    description:
+      'Model four 4K@60Hz 10-bit displays over a single Thunderbolt 5 port on Apple M5 Max using a 4-tunnel TB5 hub/daisy chain versus a standard 3-tunnel Barlow Ridge dock.',
+    tag: 'M5 Max TB5',
+    input: {
+      hostId: 'mbp-m5-max',
+      dockId: 'tb5-daisy-chain',
+      clamshellMode: false,
+      displays: [
+        mon('d1', '4k-60-10', '4K Display 1'),
+        mon('d2', '4k-60-10', '4K Display 2'),
+        mon('d3', '4k-60-10', '4K Display 3'),
+        mon('d4', '4k-60-10', '4K Display 4'),
+      ],
+    },
+    engineeringNotes: [
+      'Apple M5 Max supports up to 4 external displays over a single Thunderbolt 5 port via a supported TB5 hub or daisy chain (Apple Support 149461).',
+      'Four uncompressed 4K@60Hz 10-bit 4:4:4 streams draw ~62.71 Gbps combined (~15.68 Gbps each), fitting inside the 72 Gbps symmetric TB5 video budget without needing DSC.',
+      'Switch the dock selector to "TB5 Dock (Barlow Ridge · 3 tunnels)" to see the topology bottleneck: most single-chip TB5 docks only expose 3 independent display tunnels, so a 4th screen requires a 4-tunnel hub/daisy chain or a second Mac port.',
+    ],
+    references: [
+      'Apple Support 149461 (MacBook Pro M5 Max single-port 4-display support)',
+      'Thunderbolt 5 Hub / Daisy-Chain Topology',
+    ],
+  },
+  {
     slug: 'macbook-pro-m4-dual-4k-144hz',
     title: 'MacBook Pro M4 Pro · Dual 4K 144Hz on Thunderbolt 5',
     shortTitle: 'M4 Pro · Dual 4K 144Hz (TB5)',
@@ -197,7 +252,7 @@ export const THUNDERBOLT_PRESETS: ThunderboltPreset[] = [
     title: '49" Super-Ultrawide 5120×1440 @ 240Hz (CVT-RB v2 + DSC)',
     shortTitle: '49" 5120×1440 @ 240Hz',
     description:
-      'Exact ultrawide CVT-RB v2 bandwidth (10-line V_SYNC) for 5120×1440@240Hz 10-bit over TB4 + DSC versus TB5 DP 2.1.',
+      'Exact ultrawide CVT-RB v2 bandwidth (8-line V_SYNC) for 5120×1440@240Hz 10-bit over TB4 + DSC versus TB5 DP 2.1.',
     tag: 'Ultrawide',
     input: {
       hostId: 'mbp-m4-pro',
@@ -210,7 +265,7 @@ export const THUNDERBOLT_PRESETS: ThunderboltPreset[] = [
       'Over TB5 (DP 2.1 UHBR20, 77.37 Gbps), 5120×1440@240Hz fits uncompressed without DSC and triggers TB5 120G Bandwidth Boost.',
       'Over TB4 (HBR3), DSC is mandatory (~20.21 Gbps compressed) and requires native DisplayPort 1.4 or HDMI 2.1 cabling.',
     ],
-    references: ['VESA CVT-RB v2 (32:9 aspect ratio V_SYNC=10)'],
+    references: ['VESA CVT-RB v2 (fixed 8-line V_SYNC, 460 µs min VBI)'],
   },
   {
     slug: '4k-240hz-oled-tb4-vs-tb5',
@@ -230,6 +285,32 @@ export const THUNDERBOLT_PRESETS: ThunderboltPreset[] = [
       'Switch the dock to TB4 (HBR3) to see DSC kick in automatically (~22.85 Gbps compressed inside the 25.30 Gbps HBR3+FEC ceiling).',
     ],
     references: ['VESA DisplayPort 2.1 UHBR20 (77.37 Gbps payload)'],
+  },
+  {
+    slug: 'usbc-dock-dual-1440p-144hz-2lane-dsc',
+    title: 'Dual 1440p 144Hz on a Single USB-C 10G Dock (2-Lane DP 1.4 + DSC)',
+    shortTitle: 'Dual 1440p 144Hz · USB-C Dock',
+    description:
+      'Why dual 1440p@144Hz monitors fail without DSC on a 10 Gbps USB-C DP 1.4 Alt Mode dock (2-lane 12.96 Gbps video), and how end-to-end DSC or a USB4/TB4 dock fixes it.',
+    tag: 'Gaming Dock',
+    input: {
+      hostId: 'win-dp14-alt',
+      dockId: 'usbc-mst-2lane',
+      clamshellMode: false,
+      displays: [
+        mon('d1', '1440p-144', '1440p 144Hz Left'),
+        mon('d2', '1440p-144', '1440p 144Hz Right'),
+      ],
+    },
+    engineeringNotes: [
+      'Each 1440p@144Hz 8-bit 4:4:4 display needs ~14.08 Gbps uncompressed (~28.16 Gbps dual) under CVT-RB v2. A USB-C 10G dock running USB 3.x data leaves only 2 DP 1.4 HBR3 lanes for video: 12.96 Gbps raw (~12.65 Gbps usable after ~2.4% FEC).',
+      'Without monitor-side DSC, both monitors exceed the 2-lane link and drop refresh rate/resolution. Toggle DSC Support ON for both monitors to see auto DSC (~3:1) compress the pair to ~9.39 Gbps — inside the 12.65 Gbps HBR3+FEC budget.',
+      'Even on 4-lane DP 1.4 Alt Mode (25.92 Gbps raw), uncompressed dual 1440p@144Hz (~28.16 Gbps) still slightly exceeds the link and requires DSC or a 40 Gbps USB4/TB4 dock (34.5 Gbps usable video).',
+    ],
+    references: [
+      'USB Type-C Pin Assignment D (2-lane DP + USB 3.x)',
+      'VESA CVT-RB v2 & DSC 1.2a (~2.4% DP 1.4 FEC overhead)',
+    ],
   },
   {
     slug: 'budget-usbc-2lane-hub-4k-30hz-trap',
