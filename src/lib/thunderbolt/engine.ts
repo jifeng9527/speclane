@@ -171,7 +171,13 @@ export function evaluateThunderboltSetup(input: ThunderboltInput): ThunderboltEv
   const maxAllowedDisplays =
     host.maxExternalDisplays + (input.clamshellMode ? host.clamshellBonus : 0);
 
-  const maxDockTunnels = host.os === 'macos' ? dock.macMaxTunnels : dock.maxTunnels;
+  const maxDockTunnels = dock.isDirectMultiPort
+    ? maxAllowedDisplays
+    : dock.usesMST
+    ? host.supportsMST
+      ? Math.min(dock.maxTunnels, host.maxDisplaysPerPort)
+      : 1
+    : Math.min(dock.maxTunnels, host.maxDisplaysPerPort);
 
   // Per-tunnel baseline ceiling (before DP 1.4 FEC)
   const baseSingleTunnelLimit = dock.isDirectMultiPort
@@ -310,7 +316,7 @@ export function evaluateThunderboltSetup(input: ThunderboltInput): ThunderboltEv
     `Host: ${host.name} (${host.os.toUpperCase()}, ${host.protocolLabel}, max ${maxAllowedDisplays} external displays${input.clamshellMode && host.clamshellBonus > 0 ? ' [clamshell active]' : ''}).`
   );
   mathTrace.push(
-    `Topology: ${dock.name} · Bus ${round2(busCapacityGbps)}G (${protocolOverheadGbps}G protocol overhead → ${round2(usableVideoGbps)}G usable shared budget) · Max ${maxDockTunnels} display tunnel(s) on ${host.os.toUpperCase()}.`
+    `Topology: ${dock.name} · Bus ${round2(busCapacityGbps)}G (${protocolOverheadGbps}G protocol overhead → ${round2(usableVideoGbps)}G usable shared budget) · Max ${maxDockTunnels} display tunnel(s) (${host.name} per-port cap ${host.maxDisplaysPerPort}, dock ${dock.maxTunnels}).`
   );
   for (const d of displays) {
     mathTrace.push(
@@ -363,18 +369,26 @@ export function evaluateThunderboltSetup(input: ThunderboltInput): ThunderboltEv
     });
   }
 
-  // Rule 4: Single-cable dock tunnel count cap (enforcing macOS max 2 even on TB5!)
+  // Rule 4: Single-cable dock tunnel count cap (depends on chip per-port cap AND dock hardware tunnels)
   const tunnelCountUsed = displays.length;
   if (!dock.isDirectMultiPort && !dock.usesMST && displays.length > maxDockTunnels) {
-    const macNote =
-      host.os === 'macos' && dock.protocol === 'tb5'
-        ? ' Because macOS lacks MST, even Thunderbolt 5 docks (e.g., CalDigit TS5 / TS5 Plus) cap single-cable output at 2 external displays on macOS.'
-        : '';
+    const isChipLimited = host.maxDisplaysPerPort < dock.maxTunnels;
+    const detail = isChipLimited
+      ? `${host.name} caps single-port output at ${host.maxDisplaysPerPort} external display(s)${
+          host.os === 'macos' && dock.protocol === 'tb5'
+            ? ' (Apple M5 Pro/Max unlocks 3–4 displays per TB5 port)'
+            : ''
+        }. Connect the extra display directly to another host port.`
+      : `${dock.shortName} supports at most ${dock.maxTunnels} independent display tunnel(s) over one cable. ${
+          host.maxDisplaysPerPort > dock.maxTunnels
+            ? 'Use a TB5 hub / daisy-chain topology (up to 4 tunnels) or connect the extra display to another host port.'
+            : 'Connect the extra display directly to another host port.'
+        }`;
     diagnostics.push({
       code: 'DOCK_TUNNEL_LIMIT',
       severity: 'fail',
       title: `Exceeds single-cable DisplayPort tunnels (${displays.length} > ${maxDockTunnels})`,
-      detail: `${dock.shortName} supports at most ${maxDockTunnels} independent display(s) over one cable on ${host.os === 'macos' ? 'macOS' : 'Windows'}.${macNote} Connect the extra display directly to another host port.`,
+      detail,
     });
   }
 

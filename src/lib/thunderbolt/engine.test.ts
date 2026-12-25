@@ -67,7 +67,7 @@ describe('Thunderbolt CVT-RB v2 & Topology Engine', () => {
     expect(res.displays[0].singleTunnelLimitGbps).toBeCloseTo(25.3, 1);
   });
 
-  it('blocks 3 external displays over a single TB5 dock cable on macOS (M4 Max)', () => {
+  it('blocks 3 external displays over a single TB5 dock cable on M4 Max (chip cap = 2)', () => {
     const res = evaluateThunderboltSetup({
       hostId: 'mbp-m4-max',
       dockId: 'tb5-dock',
@@ -81,6 +81,65 @@ describe('Thunderbolt CVT-RB v2 & Topology Engine', () => {
     expect(res.status).toBe('fail');
     expect(res.maxDockTunnels).toBe(2);
     expect(res.diagnostics.some((d) => d.code === 'DOCK_TUNNEL_LIMIT')).toBe(true);
+    expect(res.diagnostics.find((d) => d.code === 'DOCK_TUNNEL_LIMIT')?.detail).toContain('M5 Pro/Max');
+  });
+
+  it('allows 3 external 4K@144Hz displays over a single TB5 dock cable on M5 Pro', () => {
+    const res = evaluateThunderboltSetup({
+      hostId: 'mbp-m5-pro',
+      dockId: 'tb5-dock',
+      clamshellMode: false,
+      displays: [
+        { id: 'd1', label: 'D1', width: 3840, height: 2160, refreshHz: 144, colorDepth: 10, chroma: '4:4:4', supportsDSC: true, dscMode: 'auto' },
+        { id: 'd2', label: 'D2', width: 3840, height: 2160, refreshHz: 144, colorDepth: 10, chroma: '4:4:4', supportsDSC: true, dscMode: 'auto' },
+        { id: 'd3', label: 'D3', width: 3840, height: 2160, refreshHz: 144, colorDepth: 10, chroma: '4:4:4', supportsDSC: true, dscMode: 'auto' },
+      ],
+    });
+    expect(res.maxDockTunnels).toBe(3);
+    expect(res.status).not.toBe('fail');
+    expect(res.diagnostics.some((d) => d.code === 'DOCK_TUNNEL_LIMIT')).toBe(false);
+  });
+
+  it('allows 4 external displays over a TB5 hub/daisy chain on M5 Max, and flags 3-tunnel dock cap', () => {
+    const quad = [
+      { id: 'd1', label: 'D1', width: 3840, height: 2160, refreshHz: 60, colorDepth: 10 as const, chroma: '4:4:4' as const, supportsDSC: true, dscMode: 'auto' as const },
+      { id: 'd2', label: 'D2', width: 3840, height: 2160, refreshHz: 60, colorDepth: 10 as const, chroma: '4:4:4' as const, supportsDSC: true, dscMode: 'auto' as const },
+      { id: 'd3', label: 'D3', width: 3840, height: 2160, refreshHz: 60, colorDepth: 10 as const, chroma: '4:4:4' as const, supportsDSC: true, dscMode: 'auto' as const },
+      { id: 'd4', label: 'D4', width: 3840, height: 2160, refreshHz: 60, colorDepth: 10 as const, chroma: '4:4:4' as const, supportsDSC: true, dscMode: 'auto' as const },
+    ];
+    const hub = evaluateThunderboltSetup({
+      hostId: 'mbp-m5-max',
+      dockId: 'tb5-daisy-chain',
+      clamshellMode: false,
+      displays: quad,
+    });
+    expect(hub.maxDockTunnels).toBe(4);
+    expect(hub.status).not.toBe('fail');
+
+    const dock3 = evaluateThunderboltSetup({
+      hostId: 'mbp-m5-max',
+      dockId: 'tb5-dock',
+      clamshellMode: false,
+      displays: quad,
+    });
+    expect(dock3.maxDockTunnels).toBe(3);
+    expect(dock3.status).toBe('fail');
+    expect(dock3.diagnostics.some((d) => d.code === 'DOCK_TUNNEL_LIMIT')).toBe(true);
+    expect(dock3.diagnostics.find((d) => d.code === 'DOCK_TUNNEL_LIMIT')?.detail).toContain('daisy-chain');
+  });
+
+  it('keeps macOS MST mirroring error independent on M5 Pro', () => {
+    const res = evaluateThunderboltSetup({
+      hostId: 'mbp-m5-pro',
+      dockId: 'usbc-mst-4lane',
+      clamshellMode: false,
+      displays: [
+        { id: 'd1', label: 'D1', width: 2560, height: 1440, refreshHz: 60, colorDepth: 8, chroma: '4:4:4', supportsDSC: true, dscMode: 'auto' },
+        { id: 'd2', label: 'D2', width: 2560, height: 1440, refreshHz: 60, colorDepth: 8, chroma: '4:4:4', supportsDSC: true, dscMode: 'auto' },
+      ],
+    });
+    expect(res.status).toBe('fail');
+    expect(res.diagnostics.some((d) => d.code === 'MACOS_MST_MIRROR')).toBe(true);
   });
 
   it('allows 3 external 4K@144Hz displays over a single TB5 dock cable on Windows', () => {

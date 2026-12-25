@@ -8,7 +8,7 @@ import { SITE_CONFIG } from '@/config/site';
 export const metadata: Metadata = {
   title: 'Thunderbolt 4/5 & USB4 Multi-Monitor Bandwidth Calculator',
   description:
-    'Estimate CVT-RB v2 display streams, HBR2/HBR3+FEC/UHBR20 tunnel caps, on-demand DSC compression, macOS MST mirroring, and single-cable 2-display caps on TB4/TB5 docks.',
+    'Estimate CVT-RB v2 display streams, HBR2/HBR3+FEC/UHBR20 tunnel caps, on-demand DSC compression, macOS MST mirroring, and per-chip Apple Silicon single-cable caps (M1–M4 vs M5 Pro/Max) on TB4/TB5 docks.',
   alternates: { canonical: '/thunderbolt-bandwidth' },
   openGraph: {
     title: 'Thunderbolt 4/5 & USB4 Multi-Monitor Bandwidth Calculator',

@@ -82,11 +82,15 @@ export const TB_HOST_NOTES_ZH: Record<string, string> = {
   'mbp-m2-m3-max':
     '通过雷电 4 与机身 HDMI 2.1（48G FRL，最高 4K@240/8K@60）最多支持 4 台外接屏。macOS 下单根雷电 4 线最多 2 台屏。',
   'mbp-m4-max':
-    '整机最多支持 4 台外接屏，但因 macOS 不支持 MST，单根雷电 5 扩展坞线缆仍锁死最多 2 台屏（第 3/4 台需直插 Mac 其他接口）。',
+    '整机最多支持 4 台外接屏；但 M4 Max（及更早 Apple Silicon 芯片）单根雷电口仍限制最多 2 台屏（第 3/4 台需直插 Mac 其他接口）。M5 Pro/Max 已解锁单 TB5 口 3–4 台。',
+  'mbp-m5-pro':
+    '整机最多 3 台外接屏，且通过兼容的雷电 5 扩展坞或菊花链，单根 TB5 口即可带动最多 3 台（Apple 官方支持 149461）。注：macOS 依然不支持 DisplayPort MST。',
+  'mbp-m5-max':
+    '整机最多 4 台外接屏，且通过兼容的雷电 5 Hub 或菊花链，单根 TB5 口即可带动最多 4 台（Apple 官方支持 149461）。大多数单芯片 Barlow Ridge 扩展坞仅提供 3 条隧道；第 4 台需用 4 隧道 Hub/菊花链或直插第二口。macOS 依然不支持 DP MST。',
   'mac-mini-m4':
     '后置雷电 4 + 机身 HDMI 2.1 合计最多 3 台外接屏（单根雷电 4 扩展坞线缆最多 2 台）。',
   'mac-mini-m4-pro':
-    '后置雷电 5 + 机身 HDMI 2.1 合计最多 3 台 6K@60Hz 显示器（单根雷电 5 扩展坞线缆最多 2 台）。',
+    '后置雷电 5 + 机身 HDMI 2.1 合计最多 3 台 6K@60Hz 显示器。M4 系列及更早芯片单根 TB5 线最多 2 台（M5 Pro/Max 已解锁单口 3–4 台）。',
   'win-tb4-usb4':
     '同时支持雷电隧道与 DisplayPort MST 菊花链（实际最大外接屏数取决于核显/独显管线，通常为 3–4 台）。',
   'win-tb5':
@@ -101,7 +105,9 @@ export const TB_DOCK_NOTES_ZH: Record<string, string> = {
   'tb4-dock-hbr2':
     '老款 TB3 主控，单隧道仅支持 DP 1.2 HBR2（17.28 Gbps）且不支持 DSC 透传（如早期 CalDigit TS3 Plus）。注：Titan Ridge (JHL7440) 支持 DP 1.4 HBR3。双 4K@60Hz 够用，高刷 4K 会爆。',
   'tb5-dock':
-    'Windows 主机可通过单根 TB5 线带动最多 3 台显示器；macOS 因不支持 MST，即使接 TB5 扩展坞单线仍最多 2 台。',
+    '单根 TB5 线最多提供 3 条独立显示隧道：Windows TB5 与 Apple M5 Pro / M5 Max 均可跑满 3 屏；M4 及更早 Apple Silicon 芯片单口仍限制最多 2 屏。',
+  'tb5-daisy-chain':
+    '用于模拟多屏雷电 5 Hub 或菊花链拓扑，单根 TB5 线最多承载 4 条独立显示流（适合 Apple M5 Max 或 Windows TB5）。',
   'tb4-dock-nodsc': '用于模拟显示器 OSD、转接线或扩展坞固件禁用了 DSC 的 TB4 链路场景。',
   'usbc-mst-4lane':
     '4 条高速通道全部分配给 DP 1.4 HBR3 视频。Windows 下配 MST 很好用，但接 macOS 会强制镜像成相同画面。',
@@ -115,6 +121,7 @@ export const TB_DOCK_DATA_LABEL_ZH: Record<string, string> = {
   'tb4-dock': '与 2.5G 网口 + USB 10G 共享 34.5G 可用总线',
   'tb4-dock-hbr2': '千兆网口 + USB 3.1 (5–10G)',
   'tb5-dock': '对称 80G / 带宽增强 120G 下行 + 40G 上行',
+  'tb5-daisy-chain': '对称 80G / 带宽增强 120G 下行 + 40G 上行（最多 4 隧道）',
   'tb4-dock-nodsc': '共享 34.5G 可用总线',
   'usbc-mst-4lane': '仅剩 USB 2.0 (480 Mbps)',
   'usbc-mst-2lane': '2 条专用通道给 USB 3.0 (5G) + 千兆网口',
@@ -125,7 +132,7 @@ export const TB_ASSUMPTIONS_ZH: string[] = [
   '像素时钟按 VESA CVT-RB v2 标准计算（固定 8 行 V_SYNC_RND、460 µs 最小 VBI、1 kHz 步进）。实际显示器若使用 CVT-RB v1、CTA-861 或自定义 EDID 时序，可能会有 1–4% 的偏差。',
   'DSC 默认设为“自动”，仅当单屏超出单隧道上限或总带宽超出扩展坞可用预算时才开启。真实 VESA DSC 1.2a 按 1/16 bpp 步进协商（常见 8–12 bpp），本工具保守按 8 bpp（8-bit）/ 10 bpp（10-bit）估算。',
   'DP 1.4 HBR3 只要启用 DSC，就会扣除约 2.4% 的 FEC 校验开销（25.92 → 25.30 Gbps）。DP 2.1 UHBR20（77.37 Gbps）已包含 128b/132b 编码与 FEC 开销。',
-  '由于 macOS 不支持 DisplayPort MST，单根雷电 4 / 雷电 5 扩展坞线缆在 macOS 上最多只能输出 2 台外接显示器（第 3 台起必须插到主机的其他接口）。',
+  '单线外接屏上限同时取决于扩展坞主控和主机芯片：M1–M4 系列 Apple Silicon 单雷电口最多 2 台外接屏，而 M5 Pro 单 TB5 口最多支持 3 台、M5 Max 最多支持 4 台（Apple 官方支持 149461）。macOS 不支持 DisplayPort MST 是独立限制，依然存在。',
 ];
 
 export const TB_FORMULA_NOTE_ZH =
@@ -175,12 +182,21 @@ export function localizeTbDiagnostic(
   }
 
   if (code === 'DOCK_TUNNEL_LIMIT') {
-    const macNote = diag.detail.includes('CalDigit TS5')
-      ? ' 由于 macOS 缺乏 MST，即使是雷电 5 扩展坞（如 CalDigit TS5 / TS5 Plus），单根线缆在 macOS 上依然限制为最多 2 台外接显示器。'
-      : '';
+    const isChipLimited = result.host.maxDisplaysPerPort < result.dock.maxTunnels;
+    const detail = isChipLimited
+      ? `${result.host.name} 芯片单口最多只支持 ${result.host.maxDisplaysPerPort} 台外接显示器${
+          result.host.os === 'macos' && result.dock.protocol === 'tb5'
+            ? '（Apple M5 Pro/Max 已解锁单 TB5 口 3–4 台）'
+            : ''
+        }。请将多出的显示器直接插到主机其他接口。`
+      : `${result.dock.shortName} 单根线缆最多提供 ${result.dock.maxTunnels} 条独立显示隧道。${
+          result.host.maxDisplaysPerPort > result.dock.maxTunnels
+            ? '请改用 TB5 Hub / 菊花链拓扑（最多 4 隧道）或将第 4 台显示器插到主机其他接口。'
+            : '请将多出的显示器直接插到主机其他接口。'
+        }`;
     return {
       title: `超出单线 DisplayPort 独立隧道上限（当前 ${count} 台 > 上限 ${result.maxDockTunnels} 台）`,
-      detail: `${result.dock.shortName} 在 ${result.host.os === 'macos' ? 'macOS' : 'Windows'} 下单根线缆最多支持 ${result.maxDockTunnels} 台独立显示器。${macNote}请将多出的显示器直接插到主机其他接口。`,
+      detail,
     };
   }
 

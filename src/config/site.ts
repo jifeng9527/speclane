@@ -8,5 +8,5 @@ export const SITE_CONFIG = {
    * commercial product cards are bundled during community launch.
    */
   enableAffiliateLinks: false,
-  lastDataUpdated: '2026-12-23',
+  lastDataUpdated: '2026-12-25',
 } as const;

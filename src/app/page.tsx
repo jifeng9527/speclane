@@ -105,8 +105,8 @@ export default function HomePage() {
               </h2>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
                 <LocalizedText
-                  en="Calculates VESA CVT-RB v2 pixel clocks, HBR2 / HBR3+FEC / UHBR20 tunnel limits, on-demand DSC compression, Apple Silicon clamshell display caps, macOS MST mirroring, and the macOS 2-display single-cable cap on TB5 docks."
-                  zh="计算 VESA CVT-RB v2 像素时钟、HBR2 / HBR3+FEC / UHBR20 隧道上限、按需 DSC 压缩、Apple Silicon 合盖外接屏数量、macOS MST 镜像陷阱，以及 TB5 扩展坞在 macOS 下的单线双屏限制。"
+                  en="Calculates VESA CVT-RB v2 pixel clocks, HBR2 / HBR3+FEC / UHBR20 tunnel limits, on-demand DSC compression, Apple Silicon clamshell display caps, macOS MST mirroring, and per-chip single-cable caps (M1–M4 vs M5 Pro/Max)."
+                  zh="计算 VESA CVT-RB v2 像素时钟、HBR2 / HBR3+FEC / UHBR20 隧道上限、按需 DSC 压缩、Apple Silicon 合盖外接屏数量、macOS MST 镜像陷阱，以及按芯片区分的单线屏数上限（M1–M4 vs M5 Pro/Max）。"
                 />
               </p>
             </div>

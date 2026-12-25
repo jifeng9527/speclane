@@ -13,6 +13,8 @@ export interface HostPreset {
   protocol: LinkProtocol;
   protocolLabel: string;
   maxExternalDisplays: number;
+  /** Max independent displays supported over a single Thunderbolt/USB-C port on this chip */
+  maxDisplaysPerPort: number;
   /** Additional displays supported ONLY when laptop lid is closed (e.g., MacBook Air M3) */
   clamshellBonus: number;
   supportsMST: boolean;
@@ -35,10 +37,8 @@ export interface DockPreset {
   maxVideoGbps: number;
   /** Usable video ceiling when TB5 asymmetric Bandwidth Boost engages */
   maxVideoBoostGbps?: number;
-  /** Max concurrent independent DP tunnels on Windows */
+  /** Max concurrent independent DP tunnels the dock/hub topology exposes over one cable */
   maxTunnels: number;
-  /** Max concurrent independent DP tunnels on macOS (no MST; max 2 per cable even on TB5 docks) */
-  macMaxTunnels: number;
   /** Max payload rate of a single DP tunnel before FEC (HBR2 17.28, HBR3 25.92, UHBR20 77.37) */
   maxSingleTunnelGbps: number;
   usesMST: boolean;
@@ -80,6 +80,7 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'usb4_tb3',
     protocolLabel: 'TB / USB4 (40G)',
     maxExternalDisplays: 1,
+    maxDisplaysPerPort: 2,
     clamshellBonus: 0,
     supportsMST: false,
     supportsDSC: true,
@@ -96,6 +97,7 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'usb4_tb3',
     protocolLabel: 'TB / USB4 (40G)',
     maxExternalDisplays: 1,
+    maxDisplaysPerPort: 2,
     clamshellBonus: 1,
     supportsMST: false,
     supportsDSC: true,
@@ -112,6 +114,7 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'usb4_tb3',
     protocolLabel: 'TB / USB4 (40G)',
     maxExternalDisplays: 1,
+    maxDisplaysPerPort: 2,
     clamshellBonus: 1,
     supportsMST: false,
     supportsDSC: true,
@@ -129,6 +132,7 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'tb4',
     protocolLabel: 'Thunderbolt 4 (40G)',
     maxExternalDisplays: 2,
+    maxDisplaysPerPort: 2,
     clamshellBonus: 0,
     supportsMST: false,
     supportsDSC: true,
@@ -146,6 +150,7 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'tb4',
     protocolLabel: 'Thunderbolt 4 (40G)',
     maxExternalDisplays: 2,
+    maxDisplaysPerPort: 2,
     clamshellBonus: 0,
     supportsMST: false,
     supportsDSC: true,
@@ -162,6 +167,7 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'tb5',
     protocolLabel: 'Thunderbolt 5 (80/120G)',
     maxExternalDisplays: 2,
+    maxDisplaysPerPort: 2,
     clamshellBonus: 0,
     supportsMST: false,
     supportsDSC: true,
@@ -179,6 +185,7 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'tb4',
     protocolLabel: 'Thunderbolt 4 (40G)',
     maxExternalDisplays: 4,
+    maxDisplaysPerPort: 2,
     clamshellBonus: 0,
     supportsMST: false,
     supportsDSC: true,
@@ -196,13 +203,14 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'tb4',
     protocolLabel: 'Thunderbolt 4 (40G)',
     maxExternalDisplays: 4,
+    maxDisplaysPerPort: 2,
     clamshellBonus: 0,
     supportsMST: false,
     supportsDSC: true,
     maxTunnelGbps: 25.92,
     builtInHdmiSpec: 'HDMI 2.1 (48 Gbps FRL, up to 4K@240 / 8K@60)',
     notes:
-      'Up to 4 external displays across TB4 ports and built-in HDMI 2.1. Max 2 displays per single TB4 cable on macOS.',
+      'Up to 4 external displays across TB4 ports and built-in HDMI 2.1. Max 2 displays per single TB4 cable.',
   },
   {
     id: 'mbp-m4-max',
@@ -213,13 +221,50 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'tb5',
     protocolLabel: 'Thunderbolt 5 (80/120G)',
     maxExternalDisplays: 4,
+    maxDisplaysPerPort: 2,
     clamshellBonus: 0,
     supportsMST: false,
     supportsDSC: true,
     maxTunnelGbps: 77.37,
     builtInHdmiSpec: 'HDMI 2.1 (48 Gbps FRL)',
     notes:
-      'Up to 4 external displays total, but macOS still caps a single Thunderbolt 5 dock cable to 2 displays (plug 3rd/4th directly into Mac ports).',
+      'Up to 4 external displays total. On M4 Max (and earlier Apple Silicon), a single Thunderbolt port caps at 2 displays — plug 3rd/4th directly into other Mac ports. M5 Pro/Max unlocks 3–4 per TB5 port.',
+  },
+  {
+    id: 'mbp-m5-pro',
+    name: 'MacBook Pro (M5 Pro)',
+    vendor: 'Apple',
+    category: 'Laptop',
+    os: 'macos',
+    protocol: 'tb5',
+    protocolLabel: 'Thunderbolt 5 (80/120G)',
+    maxExternalDisplays: 3,
+    maxDisplaysPerPort: 3,
+    clamshellBonus: 0,
+    supportsMST: false,
+    supportsDSC: true,
+    maxTunnelGbps: 77.37,
+    builtInHdmiSpec: 'HDMI 2.1 (48 Gbps FRL)',
+    notes:
+      'Up to 3 external displays total — and up to 3 over a single Thunderbolt 5 port via a supported TB5 dock/hub or daisy chain (Apple Support 149461). macOS still does not support DisplayPort MST.',
+  },
+  {
+    id: 'mbp-m5-max',
+    name: 'MacBook Pro (M5 Max)',
+    vendor: 'Apple',
+    category: 'Laptop',
+    os: 'macos',
+    protocol: 'tb5',
+    protocolLabel: 'Thunderbolt 5 (80/120G)',
+    maxExternalDisplays: 4,
+    maxDisplaysPerPort: 4,
+    clamshellBonus: 0,
+    supportsMST: false,
+    supportsDSC: true,
+    maxTunnelGbps: 77.37,
+    builtInHdmiSpec: 'HDMI 2.1 (48 Gbps FRL)',
+    notes:
+      'Up to 4 external displays total — and up to 4 over a single Thunderbolt 5 port via a supported TB5 hub/daisy chain (Apple Support 149461). Most single-chip Barlow Ridge docks expose 3 tunnels; use a TB5 hub/daisy chain or a second port for a 4th display. macOS still does not support DP MST.',
   },
   {
     id: 'mac-mini-m4',
@@ -230,6 +275,7 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'tb4',
     protocolLabel: 'Thunderbolt 4 (40G)',
     maxExternalDisplays: 3,
+    maxDisplaysPerPort: 2,
     clamshellBonus: 0,
     supportsMST: false,
     supportsDSC: true,
@@ -247,12 +293,14 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'tb5',
     protocolLabel: 'Thunderbolt 5 (80/120G)',
     maxExternalDisplays: 3,
+    maxDisplaysPerPort: 2,
     clamshellBonus: 0,
     supportsMST: false,
     supportsDSC: true,
     maxTunnelGbps: 77.37,
     builtInHdmiSpec: 'HDMI 2.1 (48 Gbps FRL)',
-    notes: 'Up to 3 × 6K@60Hz displays across rear TB5 ports and HDMI 2.1 (max 2 per single TB5 dock cable).',
+    notes:
+      'Up to 3 × 6K@60Hz displays across rear TB5 ports and HDMI 2.1. On M4-series and earlier chips, each single TB5 cable caps at 2 displays (M5 Pro/Max unlocks 3–4 per port).',
   },
   {
     id: 'win-tb4-usb4',
@@ -263,6 +311,7 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'tb4',
     protocolLabel: 'TB4 / USB4 (40G)',
     maxExternalDisplays: 4,
+    maxDisplaysPerPort: 4,
     clamshellBonus: 0,
     supportsMST: true,
     supportsDSC: true,
@@ -279,12 +328,13 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'tb5',
     protocolLabel: 'Thunderbolt 5 (80/120G)',
     maxExternalDisplays: 4,
+    maxDisplaysPerPort: 4,
     clamshellBonus: 0,
     supportsMST: true,
     supportsDSC: true,
     maxTunnelGbps: 77.37,
     notes:
-      'Supports TB5 80/120 Gbps asymmetric Bandwidth Boost, DP 2.1 UHBR20, and up to 3 external displays over a single TB5 dock cable on Windows.',
+      'Supports TB5 80/120 Gbps asymmetric Bandwidth Boost, DP 2.1 UHBR20, and up to 3–4 external displays over a single TB5 dock/hub cable on Windows.',
   },
   {
     id: 'win-dp14-alt',
@@ -295,6 +345,7 @@ export const HOST_PRESETS: HostPreset[] = [
     protocol: 'dp14_alt',
     protocolLabel: 'DP 1.4 Alt Mode',
     maxExternalDisplays: 3,
+    maxDisplaysPerPort: 3,
     clamshellBonus: 0,
     supportsMST: true,
     supportsDSC: true,
@@ -313,7 +364,6 @@ export const DOCK_PRESETS: DockPreset[] = [
     totalBusGbps: 40,
     maxVideoGbps: 34.5,
     maxTunnels: 2,
-    macMaxTunnels: 2,
     maxSingleTunnelGbps: 25.92,
     usesMST: false,
     supportsDSC: true,
@@ -329,7 +379,6 @@ export const DOCK_PRESETS: DockPreset[] = [
     totalBusGbps: 40,
     maxVideoGbps: 34.5,
     maxTunnels: 2,
-    macMaxTunnels: 2,
     maxSingleTunnelGbps: 17.28,
     usesMST: false,
     supportsDSC: false,
@@ -347,13 +396,29 @@ export const DOCK_PRESETS: DockPreset[] = [
     maxVideoGbps: 72,
     maxVideoBoostGbps: 108,
     maxTunnels: 3,
-    macMaxTunnels: 2,
     maxSingleTunnelGbps: 77.37,
     usesMST: false,
     supportsDSC: true,
     dataPortLabel: '80G symmetric / 120G tx + 40G rx Boost',
     notes:
-      'Windows hosts can drive up to 3 monitors on one TB5 dock cable; macOS hosts remain limited to 2 monitors per single TB5 cable due to no MST.',
+      'Exposes up to 3 independent display tunnels over one TB5 cable: supported on Windows TB5 and Apple M5 Pro / M5 Max. M4 and earlier Apple Silicon chips cap a single Thunderbolt port at 2 displays.',
+  },
+  {
+    id: 'tb5-daisy-chain',
+    name: 'Thunderbolt 5 Hub / Daisy Chain (80/120G · Up to 4 Tunnels)',
+    shortName: 'TB5 Hub / Daisy Chain',
+    protocol: 'tb5',
+    totalBusGbps: 80,
+    bandwidthBoostGbps: 120,
+    maxVideoGbps: 72,
+    maxVideoBoostGbps: 108,
+    maxTunnels: 4,
+    maxSingleTunnelGbps: 77.37,
+    usesMST: false,
+    supportsDSC: true,
+    dataPortLabel: '80G symmetric / 120G tx + 40G rx Boost',
+    notes:
+      'Models a multi-display Thunderbolt 5 hub or daisy-chain topology carrying up to 4 independent display streams over one TB5 port (e.g., Apple M5 Max or Windows TB5).',
   },
   {
     id: 'tb4-dock-nodsc',
@@ -363,7 +428,6 @@ export const DOCK_PRESETS: DockPreset[] = [
     totalBusGbps: 40,
     maxVideoGbps: 34.5,
     maxTunnels: 2,
-    macMaxTunnels: 2,
     maxSingleTunnelGbps: 25.92,
     usesMST: false,
     supportsDSC: false,
@@ -378,7 +442,6 @@ export const DOCK_PRESETS: DockPreset[] = [
     totalBusGbps: 25.92,
     maxVideoGbps: 25.92,
     maxTunnels: 4,
-    macMaxTunnels: 1,
     maxSingleTunnelGbps: 25.92,
     usesMST: true,
     supportsDSC: true,
@@ -394,7 +457,6 @@ export const DOCK_PRESETS: DockPreset[] = [
     totalBusGbps: 12.96,
     maxVideoGbps: 12.96,
     maxTunnels: 4,
-    macMaxTunnels: 1,
     maxSingleTunnelGbps: 12.96,
     usesMST: true,
     supportsDSC: true,
@@ -411,7 +473,6 @@ export const DOCK_PRESETS: DockPreset[] = [
     totalBusGbps: 999,
     maxVideoGbps: 999,
     maxTunnels: 4,
-    macMaxTunnels: 4,
     maxSingleTunnelGbps: 77.37,
     usesMST: false,
     supportsDSC: true,

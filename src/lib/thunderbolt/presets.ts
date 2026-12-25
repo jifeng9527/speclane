@@ -127,10 +127,10 @@ export const THUNDERBOLT_PRESETS: ThunderboltPreset[] = [
   },
   {
     slug: 'thunderbolt-5-triple-4k-144hz-windows-vs-macos',
-    title: 'Triple 4K 144Hz on Thunderbolt 5: Windows vs macOS 2-Screen Dock Cap',
-    shortTitle: 'TB5 · Triple 4K 144Hz (Win vs Mac)',
+    title: 'Triple 4K 144Hz on Thunderbolt 5: Per-Chip Single-Cable Limits',
+    shortTitle: 'TB5 · Triple 4K 144Hz',
     description:
-      'Compare running three 4K@144Hz 10-bit monitors over a single TB5 dock cable on Windows (supported) vs macOS (capped at 2 displays per dock cable).',
+      'Compare running three 4K@144Hz 10-bit monitors over a single TB5 dock cable on Windows TB5 / Apple M5 Pro & Max (supported) vs M4 Max & earlier (capped at 2 per port).',
     tag: 'TB5 Limit',
     input: {
       hostId: 'win-tb5',
@@ -143,10 +143,10 @@ export const THUNDERBOLT_PRESETS: ThunderboltPreset[] = [
       ],
     },
     engineeringNotes: [
-      'On Windows TB5, three 4K@144Hz 10-bit streams exceed 108 Gbps uncompressed (~117.56 Gbps), so auto DSC compresses them to ~39.19 Gbps across 3 tunnels.',
-      'Switch Host Computer to MacBook Pro M4 Max to see the macOS single-cable limit: even TB5 docks (e.g., CalDigit TS5 / TS5 Plus) support at most 2 external displays per cable on macOS — plug the 3rd display directly into the Mac.',
+      'On Windows TB5 and Apple M5 Pro / M5 Max, three 4K@144Hz 10-bit streams exceed 108 Gbps uncompressed (~117.56 Gbps), so auto DSC compresses them to ~39.19 Gbps across 3 tunnels.',
+      'Switch Host Computer to MacBook Pro M4 Max to see the M4-and-earlier per-port cap (2 displays per TB cable). M5 Pro unlocks 3 displays and M5 Max unlocks up to 4 displays over a single TB5 port (Apple Support 149461); macOS no-MST extend remains a separate limitation.',
     ],
-    references: ['CalDigit TS5 / TS5 Plus macOS vs Windows Display Matrix'],
+    references: ['Apple Support 149461 (M5 Pro / M5 Max)', 'Thunderbolt 5 Bandwidth Boost Spec'],
   },
   {
     slug: 'thunderbolt-4-dual-4k-60hz-usb-headroom',
@@ -288,7 +288,7 @@ export const THUNDERBOLT_PRESETS: ThunderboltPreset[] = [
     },
     engineeringNotes: [
       'Each 6016×3384@60Hz 10-bit display uses ~38.20 Gbps uncompressed — comfortably under a single DP 2.1 UHBR20 port (77.37 Gbps) without DSC.',
-      'Using 3 separate host ports avoids the macOS 2-display-per-cable Thunderbolt dock restriction.',
+      'Using 3 separate host ports avoids the 2-display-per-port Thunderbolt restriction on M4-series and earlier Apple Silicon Macs.',
     ],
     references: ['Apple Mac mini (M4 Pro) Technical Specifications'],
   },

@@ -117,7 +117,7 @@ const TB_ASSUMPTIONS = [
   'Pixel clocks use VESA CVT-RB v2 (fixed 8-line V_SYNC_RND, 460 µs min VBI, 1 kHz step). Real monitors using CVT-RB v1, CTA-861, or custom EDID timings can vary by 1–4%.',
   'DSC defaults to Auto and engages only when a stream exceeds the single-tunnel cap or combined streams exceed the usable dock budget. Real VESA DSC 1.2a negotiates in 1/16 bpp steps (commonly 8–12 bpp); this tool models conservative 8 bpp (8-bit) / 10 bpp (10-bit) targets.',
   'DP 1.4 HBR3 deducts ~2.4% FEC overhead (25.92 → 25.30 Gbps) whenever DSC is active. DP 2.1 UHBR20 (77.37 Gbps) already accounts for 128b/132b encoding and FEC.',
-  'Because macOS does not support DisplayPort MST, single-cable Thunderbolt 4 and Thunderbolt 5 docks are capped at 2 external displays on macOS (3rd+ display must plug into another host port).',
+  'Single-cable display limits depend on both the dock controller and the host chip: M1–M4 Apple Silicon chips cap a single Thunderbolt port at 2 external displays, while M5 Pro supports up to 3 and M5 Max up to 4 over one TB5 port (Apple Support 149461). Lack of DisplayPort MST on macOS is a separate limitation and still applies.',
 ];
 
 interface Props {

@@ -67,7 +67,7 @@ Everything runs client-side with zero backend, zero accounts, zero analytics coo
 
 **Submit URL:** `https://news.ycombinator.com/submit`  
 **URL:** `https://speclane.pages.dev/`  
-**Title:** `Show HN: SpecLane – Client-side Thunderbolt/USB4 bandwidth and homelab TCO calculators`
+**Title:** `Show HN: SpecLane – Thunderbolt/USB4 bandwidth and homelab TCO calculators`
 
 **First comment (ready to paste):**
 ```text
