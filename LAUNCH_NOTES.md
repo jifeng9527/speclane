@@ -71,11 +71,11 @@ Everything runs client-side with zero backend, zero accounts, zero analytics coo
 
 **First comment (ready to paste):**
 ```text
-Hi HN, I built SpecLane, two static client-side hardware calculators with documented formulas and zero backend/tracking/affiliate links:
+Hi HN, I built SpecLane, two static client-side hardware calculators with documented formulas and no backend, no accounts, no analytics cookies, and no affiliate links:
 
 1. Thunderbolt 4/5 & USB4 multi-monitor bandwidth:
    https://speclane.pages.dev/thunderbolt-bandwidth
-   Uses VESA CVT-RB v2 pixel clocks (fixed 8-line V_SYNC_RND, 460 µs min VBI), ~2.4% DP 1.4 FEC overhead whenever DSC is active (25.30 Gbps HBR3 cap), on-demand DSC (conservative 8/10 bpp), and macOS-specific caps (MST mirroring, Apple Silicon clamshell rules, and the 2-display single-cable cap even on TB5 docks).
+   Uses VESA CVT-RB v2 pixel clocks (fixed 8-line V_SYNC_RND, 460 µs min VBI), ~2.4% DP 1.4 FEC overhead whenever DSC is active (25.30 Gbps HBR3 cap), on-demand DSC (conservative 8/10 bpp), and per-chip Apple Silicon / macOS display rules (2 external displays per port on M1–M4, up to 3 per TB5 port on M5 Pro, up to 4 per TB5 port on M5 Max via a 4-tunnel hub/daisy chain, plus macOS no-MST-extend mirroring traps and clamshell limits).
 
 2. Homelab / NAS power, 12V spin-up peak, and 3-year TCO:
    https://speclane.pages.dev/homelab-power-tco
@@ -85,3 +85,20 @@ Every result includes an expandable line-by-line calculation trace and syncs int
 
 Happy to take corrections on controller specs, timing math, or default rig idle numbers.
 ```
+
+---
+
+## 4. Pre-Launch Checklist (Show HN + Indexing + Analytics)
+
+- **Verified live endpoints (`HTTP 200` on 2026-12-26):**
+  - `https://speclane.pages.dev/` (already indexed in Google)
+  - `https://speclane.pages.dev/thunderbolt-bandwidth`
+  - `https://speclane.pages.dev/homelab-power-tco`
+  - `https://speclane.pages.dev/sitemap.xml` (30 URLs, `application/xml`)
+  - `https://speclane.pages.dev/og-card.png` (`image/png`)
+  - New high-intent presets: `macbook-pro-m5-pro-triple-4k-144hz-tb5`, `macbook-pro-m5-max-quad-display-tb5`, `usbc-dock-dual-1440p-144hz-2lane-dsc`
+- **Show HN timing:** Submit on Tue–Thu morning US Eastern (`8:00–10:00 AM ET` ≈ `21:00–23:00` Beijing time; avoid weekends and holidays) and post the first comment immediately after submitting.
+- **Bing Webmaster Tools:** Sign in at `https://www.bing.com/webmasters/` and use 1-click import from Google Search Console to cover Bing, DuckDuckGo, and ChatGPT Search.
+- **Cloudflare Web Analytics (cookieless):** Choose **one** option only (never both, to avoid double counting):
+  - Option A (easiest): Cloudflare Dashboard → Workers & Pages → `speclane` → **Metrics / Web Analytics → Enable**.
+  - Option B (manual env var): Set `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` in Cloudflare Pages build environment variables; `src/app/layout.tsx` injects the deferred beacon only when set.

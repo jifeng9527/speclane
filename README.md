@@ -6,7 +6,7 @@ Static Next.js 15 client-side calculators built for two specific hardware sizing
    - VESA CVT-RB v2 pixel clock (fixed 8-line `V_SYNC_RND`, `460 µs` min VBI, 1 kHz step)
    - DisplayPort link payloads: HBR2 (`17.28 Gbps`), HBR3 (`25.92 Gbps` raw / `25.30 Gbps` after ~2.4% FEC with DSC), UHBR20 (`77.37 Gbps`)
    - On-demand DSC negotiation (`auto` / `force` / `off` — does not artificially compress streams that already fit)
-   - macOS single-cable tunnel cap (2 external displays max without MST, including on TB5 docks) and Apple Silicon clamshell limits
+   - Per-chip Apple Silicon single-port display caps (2 on M1–M4, 3 on M5 Pro TB5, 4 on M5 Max TB5 via a 4-tunnel hub/daisy chain), macOS no-MST-extend mirroring traps, and Apple Silicon clamshell limits
    - Thunderbolt 5 asymmetric Bandwidth Boost (`120 Gbps tx / 40 Gbps rx` when effective video exceeds `40 Gbps`)
 
 2. **Homelab & NAS Power, 12V Spin-Up & 3-Year TCO Calculator** (`/homelab-power-tco`)
@@ -32,6 +32,9 @@ Static output is written to `./out/` (`output: 'export'`). Works with Cloudflare
 
 ```bash
 NEXT_PUBLIC_SITE_URL=https://yourdomain.example
+# Optional cookieless Cloudflare Web Analytics beacon token.
+# Omit this if you enable automatic Web Analytics in the Cloudflare Pages dashboard.
+NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN=
 ```
 
 ## Known Modeling Limitations

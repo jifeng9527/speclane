@@ -43,6 +43,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">{children}</main>
           <Footer />
         </LocaleProvider>
+        {SITE_CONFIG.cfWebAnalyticsToken ? (
+          <script
+            defer
+            src="https://static.cloudflareinsights.com/beacon.min.js"
+            data-cf-beacon={JSON.stringify({ token: SITE_CONFIG.cfWebAnalyticsToken })}
+          />
+        ) : null}
       </body>
     </html>
   );
