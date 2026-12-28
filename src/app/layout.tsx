@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { SITE_CONFIG } from '@/config/site';
 import { LocaleProvider } from '@/lib/i18n';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains-mono' });
+const inter = localFont({ src: './fonts/inter.woff2', weight: '100 900', variable: '--font-inter' });
+const jetbrainsMono = localFont({ src: './fonts/jetbrainsmono.woff2', weight: '100 800', variable: '--font-jetbrains-mono' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.baseUrl),

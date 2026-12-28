@@ -387,7 +387,7 @@ export const HOMELAB_SPEC_CHECKLIST: HomelabSpecNote[] = [
   {
     id: 'hl-psu',
     category: 'PSU Sizing',
-    requirement: 'Size for 1.20× cold spin-up peak with strong +12V rail (avoid extreme oversizing)',
+    requirement: 'Size for 1.20× the higher of cold start and sustained load with strong +12V rail (avoid extreme oversizing)',
     why: 'Each spinning 3.5" HDD draws ~20W on +12V and ~4W on +5V at startup, while idling under 10% load hurts efficiency.',
     examples: '550–650W 80+ Gold ATX for 4–8 bays, or staggered spin-up on HBA/BIOS',
   },

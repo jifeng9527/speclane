@@ -246,6 +246,9 @@ export default function HomePage() {
           </p>
         </div>
       </section>
+      <a href="/custom-calculators" className="panel block p-5 text-sm font-semibold text-cyan-300 hover:border-cyan-500">
+        <LocalizedText en="Writing a hardware review? Embed a free power cost calculator or request a branded version →" zh="在写硬件评测？免费嵌入电费计算器，或咨询品牌定制 →" />
+      </a>
     </div>
   );
 }

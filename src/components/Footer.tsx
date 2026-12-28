@@ -23,7 +23,10 @@ export function Footer() {
               : 'Display math uses VESA CVT-RB v2, DP 1.4/2.1 link caps, and ~2.4% FEC with DSC. Homelab estimates use piecewise-linear 80 PLUS curves, OpenZFS slop caps, and Peukert-adjusted VRLA runtime. Always confirm monitor OSD/firmware specs and measure actual wall draw with a smart plug.'}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4 sm:max-w-sm">
+          <Link href="/custom-calculators" className="font-semibold text-cyan-300">
+            {isZh ? '免费嵌入工具 · 付费定制' : 'Free widget · Custom calculators'}
+          </Link>
           <Link href="/thunderbolt-bandwidth" className="hover:text-cyan-300">
             {isZh ? '雷电/USB4 工具' : 'TB/USB4 Tool'}
           </Link>

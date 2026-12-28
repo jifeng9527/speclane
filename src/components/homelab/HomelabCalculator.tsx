@@ -1,4 +1,6 @@
 'use client';
+import { CostAnswer } from '@/components/QuickAnswer';
+
 
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -121,7 +123,7 @@ const HL_ASSUMPTIONS = [
   'PSU efficiency uses continuous piecewise-linear curves aligned to 80 PLUS certification points (e.g., Titanium 10%=90%, 20%=92%, 50%=94%). Specific models vary by 1–3 percentage points between 115V and 230V mains.',
   'OpenZFS slop reserve follows spa_slop_shift=5 (3.125%, clamped between 128 MiB and 128 GiB). Non-ZFS modes (RAID 1, RAID 5/SHR, Unraid) deduct zero ZFS slop. RAIDZ parity padding varies by ashift/recordsize and is excluded here.',
   'UPS runtime models a Peukert discharge exponent (n=1.15), 88% inverter efficiency, and 8W tare loss for healthy VRLA batteries. Aging cells deliver significantly less runtime.',
-  'Actual wall power varies heavily with BIOS C-states, ASPM, fan curves, and ambient temperature. Override Base Idle with a smart-plug measurement for exact personal payback.',
+  'Actual wall power varies heavily with BIOS C-states, ASPM, fan curves, and ambient temperature. Compare smart-plug readings with wall power estimates. Base inputs use DC power before PSU losses and exclude separately listed components.',
 ];
 
 interface Props {
@@ -294,6 +296,7 @@ export function HomelabCalculator({
                 {isZh ? '基础待机 (W)' : 'Base Idle (W)'}
               </label>
               <input
+                aria-describedby={`${keyPrefix}-base-help`}
                 id={`${keyPrefix}-bi`}
                 type="number"
                 min={0}
@@ -307,6 +310,7 @@ export function HomelabCalculator({
                 {isZh ? '基础满载 (W)' : 'Base Load (W)'}
               </label>
               <input
+                aria-describedby={`${keyPrefix}-base-help`}
                 id={`${keyPrefix}-bl`}
                 type="number"
                 min={0}
@@ -332,6 +336,10 @@ export function HomelabCalculator({
               />
             </div>
           </div>
+          <p id={`${keyPrefix}-base-help`} className="text-xs text-slate-400">
+            {isZh ? '基础功耗只计 CPU、主板和风扇的直流功耗。插座读数用于核对整机墙面功耗。'
+              : 'Base watts cover CPU, board and fans only (DC). Compare smart-plug readings with wall power.'}
+          </p>
 
           <div className="grid grid-cols-3 gap-2">
             <div>
@@ -454,6 +462,10 @@ export function HomelabCalculator({
                 }
                 className="input-ctrl px-2 py-1.5 font-mono text-xs"
               />
+              <p className="text-[10px] text-slate-400">
+                {isZh ? '仅计待机时段，上限 ' : 'Idle only, max '}
+                {+(24 * (1 - rig.loadDutyPct / 100)).toFixed(2)} h
+              </p>
             </div>
             <div>
               <label htmlFor={`${keyPrefix}-nvme`} className="text-[10px] text-slate-500">
@@ -559,6 +571,7 @@ export function HomelabCalculator({
 
   return (
     <div className="space-y-6">
+      <CostAnswer cmp={cmp} currency={currency} rate={rate} compare={showCompare} />
       {/* Top Bar */}
       <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/90 p-4">
         <div className="flex flex-wrap items-end gap-3">
@@ -632,7 +645,7 @@ export function HomelabCalculator({
                   : `${cmp.cheaper3Year === 'A' ? rigA.label : rigB.label} lower TCO`}
                 {cmp.cheaperRigPsuUnsafe && (
                   <span className="ml-1.5 rounded bg-rose-500/20 px-1.5 py-0.5 font-mono text-[10px] text-rose-300">
-                    {isZh ? '电源余量不足' : 'PSU unsafe'}
+                    {isZh ? '电源余量不足' : 'Low PSU headroom'}
                   </span>
                 )}
               </p>

@@ -72,7 +72,10 @@ describe('Homelab Power, Spin-Up, OpenZFS Slop & TCO Engine', () => {
       '$'
     );
     expect(res.zfsSlopGiB).toBe(0);
-    expect(res.psuAdequate).toBe(true);
+    // 84W × 1.2 = 100.8W, rounded up to 50W steps.
+    expect(res.dcLoadW).toBe(84);
+    expect(res.recommendedPsuW).toBe(150);
+    expect(res.psuAdequate).toBe(false);
   });
 
   it('passes PSU adequacy cleanly for default Intel N100 + separate DAS brick', () => {
@@ -173,4 +176,45 @@ describe('Homelab Power, Spin-Up, OpenZFS Slop & TCO Engine', () => {
       expect(cmp.rigB.psuAdequate).toBe(p.rigB.psuRatedW >= cmp.rigB.recommendedPsuW);
     }
   });
+});
+
+describe('Power sizing and daily HDD schedule', () => {
+  const base = {
+    ...HOMELAB_PRESETS[0].rigA, baseIdleW: 20, baseLoadW: 100, ramSticks: 16,
+    nvmeCount: 0, extraPcieW: 0, hddCount: 0, cStateBlocked: false,
+    separateDasPower: false, psuRatedW: 150, loadDutyPct: 50, hddIdleW: 6, hddActiveW: 9,
+  };
+  it('rejects a 150W supply when sustained demand exceeds the boot peak', () => {
+    const r = evaluateHomelabRig(base, 0.2, '$');
+    expect(r.psuSpinupLoadW).toBe(125);
+    expect(r.dcLoadW).toBe(164);
+    expect(r.recommendedPsuW).toBe(200);
+    expect(r.psuAdequate).toBe(false);
+  });
+  it('sizes the external brick independently for sustained demand', () => {
+    const r = evaluateHomelabRig({ ...base, separateDasPower: true, staggeredSpinup: true,
+      hddCount: 8, hddActiveW: 12 }, 0.2, '$');
+    expect(r.externalDasBrickRecW).toBe(120);
+    expect(r.recommendedPsuW).toBe(200);
+  });
+  const run = (hours: number, duty = 50) => evaluateHomelabRig({
+    ...base, hddCount: 4, hddSpindownHoursPerDay: hours, loadDutyPct: duty,
+  }, 0.2, '$');
+  it('counts all 12 idle hours as standby and caps excess hours', () => {
+    expect(run(12).dcIdleW).toBe(63.2);
+    expect(run(24).avgWallW).toBe(run(12).avgWallW);
+    expect(run(24, 100).avgWallW).toBe(run(0, 100).wallLoadW);
+    expect(run(24, 0).dcIdleW).toBe(63.2);
+  });
+  it('weights converted energy by hours even across PSU curve segments', () => {
+    expect(run(6).yearlyKwh).toBeCloseTo((run(0).yearlyKwh + run(12).yearlyKwh) / 2, 0);
+  });
+});
+
+it('keeps preset sleep schedules within available idle hours', () => {
+  for (const { rigA, rigB, slug } of HOMELAB_PRESETS) {
+    for (const rig of [rigA, rigB]) {
+      expect(rig.hddSpindownHoursPerDay ?? 0, slug).toBeLessThanOrEqual(24 * (1 - rig.loadDutyPct / 100));
+    }
+  }
 });

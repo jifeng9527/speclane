@@ -327,7 +327,7 @@ export const HL_ASSUMPTIONS_ZH: string[] = [
   '电源转换效率采用按 80 PLUS 认证点对齐的分段线性连续曲线（如 Titanium 10%=90%、20%=92%、50%=94%）。不同具体型号以及 115V/230V 市电电压下会有 1–3 个百分点的差异。',
   'OpenZFS slop 预留空间按 spa_slop_shift=5 计算（3.125%，限制在 128 MiB 至 128 GiB 之间）。非 ZFS 模式（RAID 1、RAID 5/SHR、Unraid）不扣除 ZFS slop。RAIDZ 校验对齐损耗受 ashift/recordsize 影响，此处未计入。',
   'UPS 续航按健康铅酸蓄电池（VRLA）计算，含 Peukert 放电指数（n=1.15）、88% 逆变效率与 8W 空载损耗；老化电池的实际续航会明显缩短。',
-  '实际墙面功耗受 BIOS C-states、ASPM、风扇策略和环境温度影响很大。强烈建议用计量插座实测后填入“基础待机”以获得最准确的回本周期。',
+  '实际墙面功耗受 BIOS C-states、ASPM、风扇策略和环境温度影响很大。插座测得的是整机交流功耗，请与墙面功耗估算值对比，勿填入基础直流功耗。',
 ];
 
 export const HL_FORMULA_NOTE_ZH =
@@ -345,11 +345,11 @@ export function localizeHomelabWarning(warning: string, locale: Locale): string 
   }
 
   const marginMatch = warning.match(
-    /^Spin-up PSU margin low:\s*([\d.]+)W peak requires\s*≥(\d+)W\s*\(1\.20× margin\)\s*vs\s*(\d+)W installed\.$/i
+    /^PSU margin low:\s*([\d.]+)W peak requires\s*≥(\d+)W\s*\(1\.20× margin\)\s*vs\s*(\d+)W installed\.$/i
   );
   if (marginMatch) {
     const [, peak, rec, installed] = marginMatch;
-    return `冷启动电源余量不足：峰值 ${peak}W 按 1.20 倍安全余量建议至少 ${rec}W 电源，当前仅配置 ${installed}W（有掉电重启风险）。`;
+    return `电源余量不足：启动和满载取较高值 ${peak}W 按 1.20 倍安全余量建议至少 ${rec}W 电源，当前仅配置 ${installed}W（按 50W 档位向上取整）。`;
   }
 
   const hddSpinMatch = warning.match(
@@ -391,7 +391,7 @@ export function localizeHomelabSpecChecklist(
       return {
         ...item,
         category: '电源选型',
-        requirement: '按冷启动峰值的 1.20 倍选型并关注 +12V 出力（切勿盲目买超大瓦数）',
+        requirement: '按冷启动与持续满载较高值的 1.20 倍选型并关注 +12V 出力（切勿盲目买超大瓦数）',
         why: '每块 3.5 寸机械盘启转瞬间约需 +12V 20W 与 +5V 4W，但平时长期低于 10% 负载会拉低转换效率。',
         examples: '参考配置：4–8 盘位选 550–650W 80+ 金牌 ATX，或在 HBA/BIOS 中开启错峰启动',
       };

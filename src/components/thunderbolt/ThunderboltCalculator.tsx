@@ -1,4 +1,6 @@
 'use client';
+import { DisplayAnswer } from '@/components/QuickAnswer';
+
 
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -288,6 +290,7 @@ export function ThunderboltCalculator({ initialInput }: Props) {
 
   return (
     <div className="space-y-6">
+      <DisplayAnswer result={result} />
       {/* Status Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/90 p-4">
         <div className="flex flex-wrap items-center gap-3">

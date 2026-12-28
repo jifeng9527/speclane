@@ -131,7 +131,7 @@ export const HOMELAB_PRESETS: HomelabPreset[] = [
     rigFromPreset('synology-ds923', { label: 'Synology DS923+' }),
     rigFromPreset('n100-mini-pc', { label: 'DIY N100 + DAS' }),
     [
-      'Synology DS923+ uses Btrfs/SHR/mdadm RAID5 (no OpenZFS slop reserve) and sequential staggered spin-up so the factory 100W brick handles 4 drives safely.',
+      'Synology DS923+ uses Btrfs/SHR/mdadm RAID5 (no OpenZFS slop reserve) and sequential staggered spin-up in this model. The 84W load fits the 100W adapter but falls just short of our 20% headroom target.',
       'Power consumption is within a few watts; the real decision is upfront cost and flexibility vs turnkey DSM maintenance.',
     ],
     ['Synology DS923+ Hardware Spec Sheet (100W adapter, 4 bays)']
@@ -173,10 +173,10 @@ export const HOMELAB_PRESETS: HomelabPreset[] = [
     'Quantify kWh and electricity savings from spinning down 6 idle HDDs 20 hours/day in Unraid versus always-spinning ZFS RAIDZ2.',
     'Storage OS',
     'eu-de',
-    rigFromPreset('8bay-truenas-raidz2', { label: 'ZFS Always-On (6 HDD)', hddCount: 6, hddSpindownHoursPerDay: 0, raidMode: 'raidz2' }),
-    rigFromPreset('8bay-truenas-raidz2', { label: 'Unraid Spindown (20h/d)', hddCount: 6, hddSpindownHoursPerDay: 20, raidMode: 'unraid2' }),
+    rigFromPreset('8bay-truenas-raidz2', { label: 'ZFS Always-On (6 HDD)', hddCount: 6, loadDutyPct: 15, hddSpindownHoursPerDay: 0, raidMode: 'raidz2' }),
+    rigFromPreset('8bay-truenas-raidz2', { label: 'Unraid Spindown (20h/d)', hddCount: 6, loadDutyPct: 15, hddSpindownHoursPerDay: 20, raidMode: 'unraid2' }),
     [
-      'Each spun-down HDD drops from ~5.5W to ~0.8W standby, cutting continuous drive draw across 6 disks markedly on high EU electricity rates.',
+      'Both systems run at 15% active duty, leaving 20.4 hours idle per day. Each spun-down HDD drops from ~5.5W to ~0.8W standby, cutting continuous drive draw across 6 disks markedly on high EU electricity rates.',
       'Notice ZFS RAIDZ2 also deducts OpenZFS slop (capped at 128 GiB), whereas Unraid dual parity does not.',
     ],
     ['OpenZFS spa_slop_shift=5 (1/32, clamped 128 MiB .. 128 GiB)']

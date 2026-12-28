@@ -1,4 +1,7 @@
 import type { Metadata } from 'next';
+import { CostAnswer } from '@/components/QuickAnswer';
+import { compareHomelabRigs } from '@/lib/homelab/engine';
+import { ELECTRICITY_MAP } from '@/lib/homelab/data';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -48,6 +51,7 @@ export default async function HomelabPresetPage({
   const { slug } = await params;
   const preset = HOMELAB_PRESET_MAP[slug];
   if (!preset) notFound();
+  const power = ELECTRICITY_MAP[preset.electricityPresetId];
 
   return (
     <div className="space-y-6">
@@ -81,7 +85,7 @@ export default async function HomelabPresetPage({
         <ChinesePresetNote />
       </div>
 
-      <Suspense fallback={<div className="panel p-8 text-center text-sm text-slate-400">Loading preset...</div>}>
+      <Suspense fallback={<CostAnswer cmp={compareHomelabRigs(preset.rigA, preset.rigB, power.rate, power.currency)} rate={power.rate} currency={power.currency} />}>
         <HomelabCalculator
           key={preset.slug}
           initialElectricityPresetId={preset.electricityPresetId}

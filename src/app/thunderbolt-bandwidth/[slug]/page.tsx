@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { DisplayAnswer } from '@/components/QuickAnswer';
+import { evaluateThunderboltSetup } from '@/lib/thunderbolt/engine';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -81,7 +83,7 @@ export default async function ThunderboltPresetPage({
         <ChinesePresetNote />
       </div>
 
-      <Suspense fallback={<div className="panel p-8 text-center text-sm text-slate-400">Loading preset...</div>}>
+      <Suspense fallback={<DisplayAnswer result={evaluateThunderboltSetup(preset.input)} />}>
         <ThunderboltCalculator key={preset.slug} initialInput={preset.input} />
       </Suspense>
 

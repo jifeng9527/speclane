@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/`, lastModified, changeFrequency: 'monthly', priority: 1.0 },
     { url: `${base}/thunderbolt-bandwidth`, lastModified, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${base}/homelab-power-tco`, lastModified, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${base}/custom-calculators`, changeFrequency: 'monthly', priority: 0.7 },
     ...THUNDERBOLT_PRESETS.map((p) => ({
       url: `${base}/thunderbolt-bandwidth/${p.slug}`,
       lastModified,

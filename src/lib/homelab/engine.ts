@@ -205,7 +205,7 @@ export function evaluateHomelabRig(
   const safeHddCap = clamp(cfg.hddCapacityTb, 0, 64);
   const safeHddIdle = clamp(cfg.hddIdleW, 0, 20);
   const safeHddActive = Math.max(safeHddIdle, clamp(cfg.hddActiveW, 0, 30));
-  const spindownHrs = clamp(cfg.hddSpindownHoursPerDay ?? 0, 0, 24);
+
   const safeNvme = Math.round(clamp(cfg.nvmeCount, 0, 24));
   const safeRam = Math.round(clamp(cfg.ramSticks, 0, 48));
   const safeExtraPcie = clamp(cfg.extraPcieW, 0, 1000);
@@ -213,7 +213,10 @@ export function evaluateHomelabRig(
   const duty = clamp(cfg.loadDutyPct, 0, 100) / 100;
   const cStatePenaltyW = cfg.cStateBlocked ? CSTATE_BLOCK_PENALTY_W : 0;
 
-  const hddSpinFraction = (24 - spindownHrs) / 24;
+  // The active interval already counts every drive at its active power.
+  const idleHours = 24 * (1 - duty);
+  const spindownHrs = clamp(cfg.hddSpindownHoursPerDay ?? 0, 0, idleHours);
+  const hddSpinFraction = idleHours > 0 ? 1 - spindownHrs / idleHours : 1;
   const effectiveHddIdleW = safeHddIdle * hddSpinFraction + HDD_STANDBY_W * (1 - hddSpinFraction);
 
   const hostDcIdleW =
@@ -233,11 +236,19 @@ export function evaluateHomelabRig(
 
   const idleLoadPct = (mainPsuIdleDc / safePsu) * 100;
   const loadLoadPct = (mainPsuLoadDc / safePsu) * 100;
-  const idleEfficiency = calculatePsuEfficiency(idleLoadPct, cfg.psuTier);
+
   const loadEfficiency = calculatePsuEfficiency(loadLoadPct, cfg.psuTier);
 
-  const wallIdleW =
-    mainPsuIdleDc / idleEfficiency + (cfg.separateDasPower ? hddDcIdleW / dasEff : 0);
+  // Average wall readings after conversion, since efficiency depends on load.
+  function idleWall(driveW: number) {
+    const dc = hostDcIdleW + (cfg.separateDasPower ? 0 : driveW);
+    return dc / calculatePsuEfficiency(100 * dc / safePsu, cfg.psuTier)
+      + (cfg.separateDasPower ? driveW / dasEff : 0);
+  }
+  const wallIdleW = hddSpinFraction * idleWall(safeHdd * safeHddIdle)
+    + (1 - hddSpinFraction) * idleWall(safeHdd * HDD_STANDBY_W);
+  const idlePsuInput = cfg.separateDasPower ? idleWall(0) : wallIdleW;
+  const idleEfficiency = idlePsuInput > 0 ? mainPsuIdleDc / idlePsuInput : calculatePsuEfficiency(0, cfg.psuTier);
   const wallLoadW =
     mainPsuLoadDc / loadEfficiency + (cfg.separateDasPower ? hddDcLoadW / dasEff : 0);
   const avgWallW = wallIdleW * (1 - duty) + wallLoadW * duty;
@@ -263,14 +274,15 @@ export function evaluateHomelabRig(
   const psuSpinupLoadW = cfg.separateDasPower ? hostBootSurgeW : spinupPeakW;
   const externalDasBrickRecW =
     cfg.separateDasPower && safeHdd > 0
-      ? Math.ceil((hddSpinupTotalW * 1.2) / 10) * 10
+      ? Math.ceil((Math.max(hddSpinupTotalW, hddDcLoadW) * 1.2) / 10) * 10
       : null;
   const spinupPeak12vAmps = cfg.separateDasPower
     ? (hostBootSurgeW * 0.8) / 12
     : (hddSpinup12vW + hostBootSurgeW * 0.8) / 12;
 
   // Unified 1.20x headroom threshold so psuAdequate and recommendedPsuW never disagree
-  const recommendedPsuW = Math.ceil((psuSpinupLoadW * 1.2) / 50) * 50;
+  const sizingW = Math.max(psuSpinupLoadW, mainPsuLoadDc);
+  const recommendedPsuW = Math.ceil((sizingW * 1.2) / 50) * 50;
   const psuAdequate = safePsu >= recommendedPsuW;
   const staggeredSpinupRecommended = safeHdd >= 8 && !cfg.staggeredSpinup;
 
@@ -321,7 +333,7 @@ export function evaluateHomelabRig(
   }
   if (!psuAdequate) {
     warnings.push(
-      `Spin-up PSU margin low: ${round1(psuSpinupLoadW)}W peak requires ≥${recommendedPsuW}W (1.20× margin) vs ${safePsu}W installed.`
+      `PSU margin low: ${round1(sizingW)}W peak requires ≥${recommendedPsuW}W (1.20× margin) vs ${safePsu}W installed.`
     );
   }
   if (staggeredSpinupRecommended) {
@@ -339,7 +351,7 @@ export function evaluateHomelabRig(
     `DC Load: Idle=${round1(dcIdleW)}W (base ${safeBaseIdle}W + C-state ${cStatePenaltyW}W + HDD ${round1(hddDcIdleW)}W [${spindownHrs}h/d spindown] + ${safeNvme} NVMe + ${safeRam} DIMM + ${safeExtraPcie}W PCIe), Active=${round1(dcLoadW)}W.`,
     `PSU (${safePsu}W ${cfg.psuTier.toUpperCase()}${cfg.separateDasPower ? ', host only; external DAS brick @ 84%' : ''}): Idle ${round1(idleLoadPct)}% → ${Math.round(idleEfficiency * 100)}% eff → ${round1(wallIdleW)}W wall. Active ${round1(loadLoadPct)}% → ${Math.round(loadEfficiency * 100)}% eff → ${round1(wallLoadW)}W wall.`,
     `24/7 Avg (${cfg.loadDutyPct}% active): ${round1(avgWallW)}W → ${round1(monthlyKwh)} kWh/mo (${currency}${round2(monthlyCost)}/mo @ ${currency}${safeRate}/kWh).`,
-    `Spin-Up (${cfg.staggeredSpinup ? 'staggered' : 'simultaneous'}): total ${round1(spinupPeakW)}W · host PSU ${round1(psuSpinupLoadW)}W (${round1(spinupPeak12vAmps)}A @ +12V${cfg.separateDasPower ? ' host only' : ''}) → rec. ≥${recommendedPsuW}W${externalDasBrickRecW ? ` + external DAS ≥${externalDasBrickRecW}W` : ''}.`,
+    `Spin-Up (${cfg.staggeredSpinup ? 'staggered' : 'simultaneous'}): total ${round1(spinupPeakW)}W · host PSU ${round1(psuSpinupLoadW)}W (${round1(spinupPeak12vAmps)}A @ +12V${cfg.separateDasPower ? ' host only' : ''}) · host full load ${round1(mainPsuLoadDc)}W → rec. ≥${recommendedPsuW}W${externalDasBrickRecW ? ` + external DAS ≥${externalDasBrickRecW}W` : ''}.`,
     `Storage (${raid?.shortName ?? cfg.raidMode}): ${round1(rawCapacityTb)} TB raw → ${round1(usableCapacityTiB)} TiB usable${raid?.isZfs ? ` (OpenZFS slop deducted: ${round1(zfsSlopGiB)} GiB, capped at 128 GiB)` : ' (decimal TB→TiB, no ZFS slop)'}.`,
     `UPS (${ups.name}, Peukert n=${UPS_PEUKERT_N}): ~${upsIdleRuntimeMin}m @ idle, ~${upsLoadRuntimeMin}m @ load.`,
   ];
