@@ -1,10 +1,11 @@
 # SpecLane — Hardware Engineering Calculators
 
+- **[LLM VRAM Calculator](https://speclane.pages.dev/llm-vram-calculator)** · [Qwen3 8B](https://speclane.pages.dev/llm-vram-calculator/qwen3-8b) · [DeepSeek R1 Distill 32B](https://speclane.pages.dev/llm-vram-calculator/deepseek-r1-distill-qwen-32b)
 - **Live App:** https://speclane.pages.dev
 - **Thunderbolt / USB4 Bandwidth Calculator:** https://speclane.pages.dev/thunderbolt-bandwidth
 - **Homelab Power & 3-Year TCO Calculator:** https://speclane.pages.dev/homelab-power-tco
 
-Static Next.js 15 client-side calculators built for two specific hardware sizing problems:
+Static Next.js 15 client-side calculators for three hardware sizing problems.
 
 1. **Thunderbolt 4/5 & USB4 Multi-Monitor Bandwidth Calculator** (`/thunderbolt-bandwidth`)
    - VESA CVT-RB v2 pixel clock (fixed 8-line `V_SYNC_RND`, `460 µs` min VBI, 1 kHz step)
@@ -20,6 +21,10 @@ Static Next.js 15 client-side calculators built for two specific hardware sizing
    - OpenZFS `spa_slop_shift=5` reserve (`3.125%` clamped between `128 MiB` and `128 GiB`) and decimal TB → binary TiB conversion; non-ZFS RAID modes omit ZFS slop
    - Peukert-adjusted VRLA UPS runtime estimate (`n = 1.15` + inverter tare loss) and AC-side spin-up overload detection
    - 36-month Config A vs Config B cumulative TCO crossover chart with automatic regional FX scaling
+
+3. **Local LLM inference memory** (`/llm-vram-calculator`)
+   - Compare eight dense Qwen3 and DeepSeek R1 Distill presets with Q4 through FP16 weights. Account for KV precision, parallel sessions and runtime reserve.
+   - Example: Qwen3 8B at 4.8 bits per weight with FP16 KV and a 1.5 GiB reserve uses an estimated 7.21 GiB at 8K and 10.58 GiB at 32K. Use the share button to reproduce your settings. Estimates exclude training, offload and multi-GPU sharding.
 
 ## Development & Verification
 

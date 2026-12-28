@@ -1,13 +1,13 @@
 export const SITE_CONFIG = {
   name: 'SpecLane',
   tagline:
-    'Client-side hardware calculators for Thunderbolt/USB4 multi-monitor docks and homelab power TCO.',
+    'Estimate LLM VRAM, Thunderbolt multi-monitor bandwidth and NAS power costs in your browser.',
   baseUrl: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://speclane.pages.dev',
   /**
    * Monetization flag kept false by default so zero affiliate links or
    * commercial product cards are bundled during community launch.
    */
-  enableAffiliateLinks: false,
+  enableAffiliateLinks: process.env.NEXT_PUBLIC_ENABLE_AFFILIATES === 'true',
   /**
    * Optional cookieless Cloudflare Web Analytics beacon token.
    * Leave empty if automatic Web Analytics is enabled in Cloudflare Pages

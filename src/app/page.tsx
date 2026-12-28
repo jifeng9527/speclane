@@ -10,14 +10,14 @@ import { LocalizedText } from '@/components/LocalizedText';
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: {
-    title: `${SITE_CONFIG.name} — Hardware Bandwidth & Power Calculators`,
+    title: `${SITE_CONFIG.name} — LLM VRAM, Bandwidth & Power Calculators`,
     description: SITE_CONFIG.tagline,
     url: '/',
     images: [{ url: '/og-card.png', width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_CONFIG.name} — Hardware Bandwidth & Power Calculators`,
+    title: `${SITE_CONFIG.name} — LLM VRAM, Bandwidth & Power Calculators`,
     description: SITE_CONFIG.tagline,
     images: ['/og-card.png'],
   },
@@ -46,8 +46,8 @@ export default function HomePage() {
             <Cpu className="h-3.5 w-3.5 text-cyan-400" />
             <span>
               <LocalizedText
-                en="Static Client-Side Estimators · No Accounts · Zero Commercial Links"
-                zh="纯浏览器端静态估算 · 无需登录 · 零商业推广链接"
+                en="Static Client-Side Estimators · No Accounts · No tracking cookies"
+                zh="纯浏览器端静态估算 · 无需登录 · 无跟踪 Cookie"
               />
             </span>
           </div>
@@ -59,11 +59,14 @@ export default function HomePage() {
           </h1>
           <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
             <LocalizedText
-              en="Two browser-only tools for checking multi-monitor dock bandwidth limits (CVT-RB v2, DP 1.4 FEC + DSC, macOS MST & 2-tunnel caps) and estimating homelab/NAS electricity costs (continuous 80 PLUS curves, HDD cold spin-up surges, OpenZFS 128 GiB slop cap, and Peukert UPS runtime)."
-              zh="两个纯前端计算器：一个用于核算雷电/USB4 扩展坞多屏带宽上限（CVT-RB v2、DP 1.4 FEC + DSC、macOS MST 与双隧道限制）；另一个用于估算 Homelab/NAS 三年电费与电源峰值（连续 80 PLUS 曲线、机械盘冷启动峰值、OpenZFS 128 GiB slop 上限与 Peukert UPS 续航）。"
+              en="Check GPU memory for local AI, compare NAS power costs and plan multi-monitor setups."
+              zh="估算本地 AI 显存需求、对比 NAS 功耗与电费、核算多屏扩展坞带宽。"
             />
           </p>
           <div className="flex flex-wrap gap-3 pt-1">
+            <Link href="/llm-vram-calculator" className="inline-flex items-center gap-2 rounded-lg bg-violet-300 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-violet-200">
+              <Cpu className="h-4 w-4" /><LocalizedText en="LLM VRAM Calculator" zh="AI 显存计算器" /> →
+            </Link>
             <Link
               href="/thunderbolt-bandwidth"
               className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
@@ -240,8 +243,8 @@ export default function HomePage() {
           </h3>
           <p className="mt-1 text-xs leading-relaxed text-slate-400">
             <LocalizedText
-              en="Both tools document where real hardware diverges (monitor EDID blanking, BIOS C-states, battery aging, and firmware DSC quirks)."
-              zh="两个工具都清楚写明了与真实硬件可能存在误差的地方（EDID 消隐、BIOS 节能状态、电池老化、固件 DSC 差异）。"
+              en="All tools document where real hardware diverges (monitor EDID blanking, BIOS C-states, battery aging, and firmware DSC quirks)."
+              zh="各工具均清楚写明了与真实硬件可能存在误差的地方（EDID 消隐、BIOS 节能状态、电池老化、固件 DSC 差异）。"
             />
           </p>
         </div>

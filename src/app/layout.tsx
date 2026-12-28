@@ -12,7 +12,7 @@ const jetbrainsMono = localFont({ src: './fonts/jetbrainsmono.woff2', weight: '1
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.baseUrl),
   title: {
-    default: `${SITE_CONFIG.name} — Hardware Bandwidth & Power Calculators`,
+    default: `${SITE_CONFIG.name} — LLM VRAM, Bandwidth & Power Calculators`,
     template: `%s | ${SITE_CONFIG.name}`,
   },
   description: SITE_CONFIG.tagline,
@@ -22,13 +22,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: SITE_CONFIG.name,
-    title: `${SITE_CONFIG.name} — Hardware Bandwidth & Power Calculators`,
+    title: `${SITE_CONFIG.name} — LLM VRAM, Bandwidth & Power Calculators`,
     description: SITE_CONFIG.tagline,
     images: [{ url: '/og-card.png', width: 1200, height: 630, alt: 'SpecLane hardware calculators' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_CONFIG.name} — Hardware Bandwidth & Power Calculators`,
+    title: `${SITE_CONFIG.name} — LLM VRAM, Bandwidth & Power Calculators`,
     description: SITE_CONFIG.tagline,
     images: ['/og-card.png'],
   },
