@@ -1,6 +1,7 @@
 # SpecLane — Hardware Engineering Calculators
 
 - **[LLM VRAM Calculator](https://speclane.pages.dev/llm-vram-calculator)** · [Qwen3 8B](https://speclane.pages.dev/llm-vram-calculator/qwen3-8b) · [DeepSeek R1 Distill 32B](https://speclane.pages.dev/llm-vram-calculator/deepseek-r1-distill-qwen-32b)
+- **Local AI hardware** · [RTX 3060](https://speclane.pages.dev/ai-hardware/rtx-3060-12gb) · [4060 Ti vs 4090](https://speclane.pages.dev/ai-hardware/rtx-4060-ti-16gb-vs-4090-24gb) · [RTX 5090](https://speclane.pages.dev/ai-hardware/rtx-5090-32gb) · [16/24/32 GB](https://speclane.pages.dev/ai-hardware/16gb-vs-24gb-vs-32gb) · [Mac mini](https://speclane.pages.dev/ai-hardware/mac-mini-local-llm)
 - **Live App:** https://speclane.pages.dev
 - **Thunderbolt / USB4 Bandwidth Calculator:** https://speclane.pages.dev/thunderbolt-bandwidth
 - **Homelab Power & 3-Year TCO Calculator:** https://speclane.pages.dev/homelab-power-tco
@@ -23,7 +24,7 @@ Static Next.js 15 client-side calculators for three hardware sizing problems.
    - 36-month Config A vs Config B cumulative TCO crossover chart with automatic regional FX scaling
 
 3. **Local LLM inference memory** (`/llm-vram-calculator`)
-   - Compare eight dense Qwen3 and DeepSeek R1 Distill presets with Q4 through FP16 weights. Account for KV precision, parallel sessions and runtime reserve.
+   - Compare 14 presets including Qwen4, Muse Glimmer, Qwen3.6 and DeepSeek R1 Distill with Q4 through FP16 weights. Account for KV precision, parallel sessions and runtime reserve.
    - Example: Qwen3 8B at 4.8 bits per weight with FP16 KV and a 1.5 GiB reserve uses an estimated 7.21 GiB at 8K and 10.58 GiB at 32K. Use the share button to reproduce your settings. Estimates exclude training, offload and multi-GPU sharding.
 
 ## Development & Verification

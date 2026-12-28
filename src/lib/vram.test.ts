@@ -22,3 +22,24 @@ it('finds the last fitting token and handles a model too large for every listed 
   expect(huge.max).toBe(0);
   expect(huge.tier).toBeUndefined();
 });
+
+it('counts all Qwen4 modules and only ten sparse KV layers', () => {
+  const r = estimate(setup('qwen4-35b-a3b'));
+  expect(r.weights).toBeCloseTo(57e9 * 0.6 / 2**30);
+  expect(r.globalLayers).toBe(10);
+  expect(r.cache - r.state).toBeCloseTo(0.15625);
+});
+it('caps local cache but continues growing global cache on Muse', () => {
+  const s = setup('muse-glimmer-1.5-30b');
+  const r = estimate(s);
+  expect(r.windowLayers).toBe(39);
+  expect(r.cache).toBeCloseTo((13*8192 + 39*2048) * 1024 / 2**30);
+});
+it('respects memory limits on hybrid models', () => {
+  for (const m of models.slice(8)) {
+    const s = setup(m.slug);
+    const {max} = estimate(s);
+    expect(estimate({...s,ctx:String(max)}).free).toBeGreaterThanOrEqual(0);
+    expect(estimate({...s,ctx:String(max+1)}).free).toBeLessThan(0);
+  }
+});

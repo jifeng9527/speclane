@@ -19,7 +19,7 @@ export function Calculator({ slug }: { slug: string }) {
     ? amazonLink(process.env.NEXT_PUBLIC_AMAZON_US_GPUS, r.tier) : null;
   const rows = [
     [t('Model weights','模型权重'),r.weights,'bg-violet-400'],
-    [t('KV cache','KV 缓存'),r.cache,'bg-cyan-400'],
+    [t('KV + state','缓存与状态'),r.cache,'bg-cyan-400'],
     [t('Runtime reserve','运行预留'),r.reserve,'bg-amber-300'],
   ] as const;
   const fields: Record<Key,string> = {
@@ -75,7 +75,8 @@ export function Calculator({ slug }: { slug: string }) {
           </a>
           <p className="text-xs text-slate-400">{t('Verify usable memory, power and case clearance before buying.', '购买前请核对可用显存、电源和机箱空间。')}</p>
         </aside>}
-        {+s.ctx > 32768 && <p className="text-xs text-amber-300">{t('Check long-context support. Qwen3 needs scaling beyond 32K.', '请核实长上下文支持。Qwen3 超过 32K 需扩展配置。')}</p>}
+        {s.model === 'qwen4-35b-a3b' && <p className="text-xs text-amber-300">{t('Full package estimate: 35B + 20B n-gram + 2B MTP. Sparse KV approximated as dense on 10 layers. Index buffers, mixed precision and offload change actual usage.', '按完整 35B + 20B 词组嵌入 + 2B MTP 估算。10 层稀疏注意力按稠密缓存近似。索引、混合精度和卸载会影响实际占用。')}</p>}
+        {+s.ctx > 32768 && <p className="text-xs text-amber-300">{t('Check long-context support. Original Qwen3 needs scaling beyond 32K.', '请核实长上下文支持。初代 Qwen3 超过 32K 需扩展配置。')}</p>}
       </section>
     </div>
     <section className="panel p-5">
@@ -89,7 +90,9 @@ export function Calculator({ slug }: { slug: string }) {
         </button>;
       })}</div>
       <p className="mt-4 text-xs leading-relaxed text-slate-400">{t('Weights','权重')} ≈ {r.model.params}B × {s.bits} bits ÷ 8.
-        {' '}KV = 2 × {r.model.layers} {t('layers','层')} × 8 KV heads × 128 × {s.ctx} tokens × {s.streams} × {s.kv} bytes.
+        {' '}KV ≈ 2 × {r.globalLayers} {t('layers','层')} × {r.model.heads} KV heads × {r.model.dim} × {s.ctx} tokens × {s.streams} × {s.kv} bytes.
+        {r.windowLayers > 0 && t(' Plus 39 local layers capped at 2,048 tokens each.', ' 另加 39 层局部缓存，每层上限 2048 个 token。')}
+        {r.state > 0 && t(' Plus estimated FP32 recurrent state (GiB): ', ' 另计 FP32 循环状态估算（GiB）：')}{r.state > 0 && r.state.toFixed(3)}
         {' '}1 GiB = 2³⁰ bytes. <a className="text-cyan-300 underline" href={r.model.source}>{t('Model configuration','模型配置')}</a></p>
     </section>
     <p className="text-sm leading-relaxed text-slate-400">{t('Single GPU, full model in memory. Include prompt and output in each context. Parameter counts and quantized bits per weight are approximate. The reserve is editable. Runtime workspace, cache metadata and driver usage vary. The memory limit does not extend the model context window. Excludes training and CPU offload.', '按单卡完整加载推理估算。每路长度包含输入和生成内容。参数量及量化位宽为近似值，预留可调，运行工作区、缓存元数据和驱动占用因环境而异。显存理论上限不能扩展模型窗口。不含训练和 CPU 卸载。')}</p>

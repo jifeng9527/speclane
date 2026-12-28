@@ -1,0 +1,17 @@
+export const guides = [
+  {slug:'rtx-3060-12gb',title:'RTX 3060 12GB',sizes:[12],focus:'qwen3.5-9b',
+    en:'Start with Qwen3.5 9B. Compare Qwen3 14B at 8K and 32K before raising the context. Check that your card is the 12 GB variant, since the 8 GB version has less headroom.',
+    zh:'从 Qwen3.5 9B 开始。尝试 Qwen3 14B 前比较 8K 与 32K 占用。请确认是 12GB 版本，8GB 版余量不同。'},
+  {slug:'rtx-4060-ti-16gb-vs-4090-24gb',title:'RTX 4060 Ti 16GB vs RTX 4090 24GB',sizes:[16,24],focus:'qwen3.6-27b',
+    en:'The 24 GB card opens up the 27B class at Q4. If your workload stays on a single 9B model, compare the spare memory before paying for extra capacity. This comparison excludes the 8 GB 4060 Ti.',
+    zh:'24GB 可尝试 Q4 的 27B 级模型。若平时只跑单路 9B，请先看剩余空间。此页不适用于 8GB 版 4060 Ti。'},
+  {slug:'rtx-5090-32gb',title:'RTX 5090 32GB',sizes:[32],focus:'qwen4-35b-a3b',
+    en:'Qwen4 activates 3B parameters per token, yet the full package also includes 20B of n-gram embeddings and 2B of MTP. At our assumed 4.8 bits per weight, even the weights alone exceed 32 GiB. Compare Qwen3.6 35B or check the actual offload settings of your runtime.',
+    zh:'Qwen4 每个 token 激活 3B 参数，但完整包还有 20B 词组嵌入和 2B MTP。按平均 4.8 位计算，仅权重就超过 32 GiB。可对比 Qwen3.6 35B 或核实实际卸载设置。'},
+  {slug:'16gb-vs-24gb-vs-32gb',title:'16GB vs 24GB vs 32GB VRAM',sizes:[16,24,32],focus:'qwen3-32b',
+    en:'Try Qwen3 32B at 8K, then switch to 32K. The cache grows by 6 GiB. A budget that works for chat can fall short when you add a long document.',
+    zh:'先看 Qwen3 32B 的 8K 结果，再切换到 32K。缓存会多占 6 GiB，短对话够用的显存未必能处理长文档。'},
+  {slug:'mac-mini-local-llm',title:'Mac mini M4 / M4 Pro',sizes:[16,24,32,48,64],focus:'qwen3.6-35b-a3b',
+    en:'Unified memory is shared with macOS and other apps. Adjust the system allowance using Activity Monitor. M4 offers 16, 24 or 32 GB. M4 Pro offers 24, 48 or 64 GB. Metal limits may reduce usable memory further.',
+    zh:'统一内存由系统和应用共享。请根据活动监视器调整系统占用。M4 有 16、24、32GB，M4 Pro 有 24、48、64GB。Metal 还可能限制可用内存。'},
+];
