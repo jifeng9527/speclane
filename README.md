@@ -1,5 +1,9 @@
 # SpecLane — Hardware Engineering Calculators
 
+- **Live App:** https://speclane.pages.dev
+- **Thunderbolt / USB4 Bandwidth Calculator:** https://speclane.pages.dev/thunderbolt-bandwidth
+- **Homelab Power & 3-Year TCO Calculator:** https://speclane.pages.dev/homelab-power-tco
+
 Static Next.js 15 client-side calculators built for two specific hardware sizing problems:
 
 1. **Thunderbolt 4/5 & USB4 Multi-Monitor Bandwidth Calculator** (`/thunderbolt-bandwidth`)
@@ -43,3 +47,7 @@ NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN=
 - **DSC compression**: Real VESA DSC 1.2a negotiates in 1/16 bpp steps (commonly 8–12 bpp depending on GPU driver and panel). This tool uses conservative 8 bpp (8-bit) / 10 bpp (10-bit) targets.
 - **Homelab power**: Wall idle varies heavily by motherboard BIOS, ASPM support, fan curves, and ambient temperature. Measure with a smart plug (Kill A Watt / Shelly / Tapo) and override base idle watts for exact personal numbers.
 - **PSU & UPS curves**: Efficiency curves reflect representative 230V/115V switching supply envelopes; specific models may vary by 1–3 percentage points. UPS runtime is a Peukert approximation for healthy VRLA batteries.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
