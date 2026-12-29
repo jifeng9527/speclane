@@ -12,6 +12,12 @@ export function Footer() {
     <footer className="mt-16 border-t border-slate-800/80 bg-[#050810]">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
         <div className="space-y-1">
+          {SITE_CONFIG.enableAffiliateLinks && <div className="mb-3 space-y-1 text-slate-300">
+            <p>As an Amazon Associate I earn from qualifying purchases.</p>
+            <p>{isZh ? '点击返佣链接将前往 Amazon.com。亚马逊可能使用 Cookie 归因购买。' : 'Paid links open Amazon.com. Amazon may use cookies to attribute purchases.'}
+              {' '}<a className="underline" href="https://www.amazon.com/gp/help/customer/display.html?nodeId=468496">{isZh ? '亚马逊隐私声明' : 'Amazon Privacy Notice'}</a>
+            </p>
+          </div>}
           <p className="font-medium text-slate-400">
             {isZh
               ? `${SITE_CONFIG.name} · 纯浏览器端工程估算工具 · 无后端、无账号、无追踪 Cookie。`

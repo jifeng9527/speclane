@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { GpuOffers } from '@/components/GpuOffers';
 import Link from 'next/link';
 import { useLocale } from '@/lib/i18n';
 import { guides } from '@/lib/guides';
@@ -45,5 +46,6 @@ export function Comparison({slug}:{slug:string}) {
       </table>
       <p className="text-xs text-slate-400">{t('Qwen4 assumes all 57B parameters resident with an approximate sparse cache. Muse assumes a 2,048-token local window. Mixed precision and CPU offload can change the result.','Qwen4 按完整 57B 驻留及近似稀疏缓存估算。Muse 局部窗口按 2048 计算。混合精度和 CPU 卸载可能改变结果。')}</p>
     </section>
+    {!mac && <GpuOffers sizes={g.sizes} />}
   </div>;
 }

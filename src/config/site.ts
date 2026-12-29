@@ -3,11 +3,8 @@ export const SITE_CONFIG = {
   tagline:
     'Estimate LLM VRAM, Thunderbolt multi-monitor bandwidth and NAS power costs in your browser.',
   baseUrl: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://speclane.pages.dev',
-  /**
-   * Monetization flag kept false by default so zero affiliate links or
-   * commercial product cards are bundled during community launch.
-   */
-  enableAffiliateLinks: process.env.NEXT_PUBLIC_ENABLE_AFFILIATES === 'true',
+  // Set to false at build time to remove all sponsored links.
+  enableAffiliateLinks: process.env.NEXT_PUBLIC_ENABLE_AFFILIATES !== 'false',
   /**
    * Optional cookieless Cloudflare Web Analytics beacon token.
    * Leave empty if automatic Web Analytics is enabled in Cloudflare Pages

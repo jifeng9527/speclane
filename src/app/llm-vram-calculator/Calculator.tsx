@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { SITE_CONFIG } from '@/config/site';
-import { amazonLink } from '@/lib/amazon';
+import { GpuOffers } from '@/components/GpuOffers';
+import { upgradeTier } from '@/lib/amazon';
 import { choices, estimate, Key, models, setup } from '@/lib/vram';
 import { useLocale } from '@/lib/i18n';
 import { CopyShareButton } from '@/components/CopyShareButton';
@@ -15,8 +15,7 @@ export function Calculator({ slug }: { slug: string }) {
   const t = (en: string, cn: string) => zh ? cn : en;
   const r = estimate(s);
   const fmt = (v: number) => v.toFixed(2);
-  const offer = SITE_CONFIG.enableAffiliateLinks && r.free < 0
-    ? amazonLink(process.env.NEXT_PUBLIC_AMAZON_US_GPUS, r.tier) : null;
+  const upgrade = upgradeTier(r.total, +s.gpu);
   const rows = [
     [t('Model weights','模型权重'),r.weights,'bg-violet-400'],
     [t('KV + state','缓存与状态'),r.cache,'bg-cyan-400'],
@@ -68,14 +67,7 @@ export function Calculator({ slug }: { slug: string }) {
           {' '}{t('Memory-only limit per session','单路显存理论上限')} ≈ {r.max.toLocaleString('en-US')} tokens.
           {' '}{t('First listed tier that fits','满足估算的最低候选档位')} {r.tier ?? '>192'} GiB.
         </p>
-        {offer && <aside className="space-y-2 rounded-lg border border-slate-700 p-3 text-sm">
-          <p>As an Amazon Associate I earn from qualifying purchases.</p>
-          <a href={offer} rel="sponsored nofollow noopener" target="_blank" className="font-semibold text-cyan-300 underline">
-            {t('View a GPU on Amazon', '在亚马逊查看显卡')} · {r.tier} GiB ({t('paid link', '返佣链接')}) ↗
-          </a>
-          <p className="text-xs text-slate-400">{t('Verify usable memory, power and case clearance before buying.', '购买前请核对可用显存、电源和机箱空间。')}</p>
-        </aside>}
-        {s.model === 'qwen4-35b-a3b' && <p className="text-xs text-amber-300">{t('Full package estimate: 35B + 20B n-gram + 2B MTP. Sparse KV approximated as dense on 10 layers. Index buffers, mixed precision and offload change actual usage.', '按完整 35B + 20B 词组嵌入 + 2B MTP 估算。10 层稀疏注意力按稠密缓存近似。索引、混合精度和卸载会影响实际占用。')}</p>}
+        {upgrade && <GpuOffers sizes={[upgrade]} />}
         {+s.ctx > 32768 && <p className="text-xs text-amber-300">{t('Check long-context support. Original Qwen3 needs scaling beyond 32K.', '请核实长上下文支持。初代 Qwen3 超过 32K 需扩展配置。')}</p>}
       </section>
     </div>
